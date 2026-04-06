@@ -123,6 +123,10 @@ namespace SV22T1020216.BusinessLayer
         public static async Task<bool> IsUsedProductAsync(int productID)
             => await GetProductDB().IsUsedAsync(productID);
 
+        public static async Task<bool> IsProductNameDuplicateAsync(string productName, int productID = 0)
+            => await GetProductDB().IsDuplicateNameAsync(productName, productID);
+
+
         // =====================================================================
         // PRODUCT ATTRIBUTES
         // =====================================================================

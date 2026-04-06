@@ -7,13 +7,12 @@ using System.IO.Compression;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddControllersWithViews()
-                .AddMvcOptions(option =>
-                {
-                    option.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
-                });
+builder.Services.AddControllersWithViews(option =>
+{
+    option.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
-// Response Compression (gzip/brotli cho HTML, CSS, JS)
+// Response Compression
 builder.Services.AddResponseCompression(opt =>
 {
     opt.EnableForHttps = true;
@@ -28,14 +27,29 @@ builder.Services.Configure<GzipCompressionProviderOptions>(opt =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(option =>
                 {
-                    option.Cookie.Name        = "SV22T1020216.Admin";
-                    option.LoginPath          = "/Account/Login";
-                    option.AccessDeniedPath   = "/Account/AccessDenied";
-                    option.ExpireTimeSpan     = TimeSpan.FromDays(7);
-                    option.SlidingExpiration  = true;
-                    option.Cookie.HttpOnly    = true;
+                    option.Cookie.Name         = "SV22T1020216.Admin";
+                    option.LoginPath           = "/Account/Login";
+                    option.AccessDeniedPath    = "/Account/AccessDenied";
+                    option.ExpireTimeSpan      = TimeSpan.FromDays(7);
+                    option.SlidingExpiration   = true;
+                    option.Cookie.HttpOnly     = true;
                     option.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 });
+
+// Policy phân quyền:
+// "AdminOnly" → RoleNames phải chứa "admin"
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+        policy.RequireClaim("RoleNames")
+              .RequireAssertion(ctx =>
+              {
+                  var roles = ctx.User.FindFirst("RoleNames")?.Value ?? "";
+                  return roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                              .Select(r => r.Trim().ToLower())
+                              .Contains("admin");
+              }));
+});
 
 builder.Services.AddSession(option =>
 {
@@ -53,7 +67,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseResponseCompression();
 
-// Static files với cache 30 ngày — browser không tải lại CSS/JS/ảnh
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>

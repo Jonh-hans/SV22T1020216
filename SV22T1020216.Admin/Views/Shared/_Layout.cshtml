@@ -59,6 +59,13 @@
                 locale: "vn",
                 allowInput: false
             });
+            // date-picker-past: giống date-picker nhưng chặn ngày tương lai
+            flatpickr(".date-picker-past", {
+                dateFormat: "d/m/Y",
+                locale: "vn",
+                allowInput: false,
+                maxDate: "today"
+            });
             document.querySelectorAll(".money-input").forEach(element => {
                 new AutoNumeric(element, {
                     digitGroupSeparator: '.',

@@ -58,16 +58,17 @@ namespace SV22T1020216.DataLayers.SQLServer
         {
             using var conn = OpenConnection();
             var sql = @"INSERT INTO Customers(CustomerName,ContactName,Province,Address,Phone,Email,Password,IsLocked)
-                        VALUES(@CustomerName,@ContactName,@Province,@Address,@Phone,@Email,'123456',@IsLocked);
+                        VALUES(@CustomerName,@ContactName,@Province,@Address,@Phone,@Email,@DefaultPassword,@IsLocked);
                         SELECT SCOPE_IDENTITY();";
             return (int)await conn.ExecuteScalarAsync<decimal>(sql, new
             {
                 data.CustomerName, data.ContactName,
-                Province = data.Province ?? "",
-                Address  = data.Address  ?? "",
-                Phone    = data.Phone    ?? "",
+                Province        = data.Province ?? "",
+                Address         = data.Address  ?? "",
+                Phone           = data.Phone    ?? "",
                 data.Email,
-                IsLocked = data.IsLocked ?? false
+                DefaultPassword = PasswordHelper.Hash("123456"),
+                IsLocked        = data.IsLocked ?? false
             });
         }
 
@@ -117,10 +118,11 @@ namespace SV22T1020216.DataLayers.SQLServer
         // Dùng cho CustomerController.SavePassword
         public async Task<bool> ChangePasswordAsync(int customerID, string newPassword)
         {
+            var hashedPassword = PasswordHelper.Hash(newPassword);
             using var conn = OpenConnection();
             return await conn.ExecuteAsync(
-                "UPDATE Customers SET Password=@newPassword WHERE CustomerID=@customerID",
-                new { newPassword, customerID }) > 0;
+                "UPDATE Customers SET Password=@hashedPassword WHERE CustomerID=@customerID",
+                new { hashedPassword, customerID }) > 0;
         }
     }
 }

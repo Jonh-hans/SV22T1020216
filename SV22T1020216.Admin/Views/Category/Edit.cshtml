@@ -23,8 +23,10 @@
             </div>
 
             <div class="card-body">
-                <form id="formEdit" method="post" action="~/Category/SaveData">
+                <form id="formEdit" method="post" action="~/Category/SaveData"
+                      enctype="multipart/form-data">
                     <input type="hidden" name="CategoryID" value="@Model.CategoryID" />
+                    <input type="hidden" name="Photo" value="@Model.Photo" />
 
                     @if (!ViewData.ModelState.IsValid)
                     {
@@ -52,8 +54,46 @@
                                   rows="4"
                                   placeholder="Nhập mô tả loại hàng">@Model.Description</textarea>
                     </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ảnh loại hàng</label>
+                        <div class="d-flex align-items-start gap-3 flex-wrap">
+                            <div>
+                                <img id="previewPhoto"
+                                     src="~/images/categories/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                                     alt="Ảnh loại hàng"
+                                     style="width:160px; height:120px; object-fit:cover; border:1px solid #dee2e6; border-radius:6px;" />
+                            </div>
+                            <div>
+                                <input type="file"
+                                       name="uploadPhoto"
+                                       id="uploadPhoto"
+                                       accept="image/*"
+                                       class="form-control"
+                                       style="width:300px;"
+                                       onchange="previewImage(this)" />
+                                <small class="text-muted d-block mt-1">
+                                    Chấp nhận: JPG, PNG, GIF, WEBP — Tối đa 5 MB
+                                </small>
+                            </div>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewPhoto').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

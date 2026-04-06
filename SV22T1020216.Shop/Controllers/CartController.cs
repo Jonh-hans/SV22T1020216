@@ -120,8 +120,11 @@ namespace SV22T1020216.Shop.Controllers
         public IActionResult RemoveItem(int productId)
         {
             var cart = GetCart();
+            var item = cart.Items.FirstOrDefault(i => i.ProductID == productId);
             cart.RemoveItem(productId);
             SaveCart(cart);
+            if (item != null)
+                TempData["CartSuccess"] = $"Đã xóa \"{item.ProductName}\" khỏi giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -134,6 +137,7 @@ namespace SV22T1020216.Shop.Controllers
         public IActionResult ClearCart()
         {
             ClearCartSession();
+            TempData["CartSuccess"] = "Đã xóa toàn bộ giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
 

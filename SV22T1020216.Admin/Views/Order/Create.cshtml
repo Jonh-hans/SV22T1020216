@@ -1,119 +1,85 @@
 @model IEnumerable<SV22T1020216.Models.Sales.OrderDetail>
 @{
     ViewBag.Title = "Lập đơn hàng";
-    var products = ViewBag.Products as SV22T1020216.Models.Common.PagedResult<SV22T1020216.Models.Catalog.Product>;
-    string searchValue = ViewBag.SearchValue ?? "";
+    var cartProducts = ViewBag.CartProducts as Dictionary<int, SV22T1020216.Models.Catalog.Product> ?? new();
     decimal total = Model.Sum(d => d.TotalPrice);
 }
 
-<div class="row">
-    <!-- CỘT TRÁI: Tìm kiếm & chọn mặt hàng -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-3">
+    <!-- ===== CỘT TRÁI: Tìm kiếm & chọn mặt hàng ===== -->
     <div class="col-4">
-        <div class="card card-outline card-primary h-100">
+        <div class="card card-outline card-primary" style="min-height:500px;">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-search me-1"></i> Lựa chọn hàng cần bán</h5>
+                <h5 class="mb-0"><i class="bi bi-box-seam me-1"></i> Chọn mặt hàng</h5>
             </div>
-            <div class="card-body">
-                <form method="get" action="~/Order/Create" class="mb-3">
-                    <div class="input-group">
-                        <input class="form-control" name="searchValue"
-                               value="@searchValue"
-                               placeholder="Nhập tên mặt hàng cần tìm" autofocus />
-                        <button class="btn btn-primary"><i class="bi bi-search"></i></button>
-                    </div>
-                </form>
-
-                @if (products != null && products.DataItems.Any())
-                {
-                    @foreach (var p in products.DataItems)
-                    {
-                        <form method="post" action="~/Order/AddToCart" class="border rounded p-2 mb-2">
-                            <input type="hidden" name="productId" value="@p.ProductID" />
-                            <strong>@p.ProductName</strong>
-                            <div class="row mt-2">
-                                <div class="col-4">
-                                    <img src="~/images/products/@(string.IsNullOrEmpty(p.Photo) ? "nophoto.png" : p.Photo)"
-                                         class="img-fluid border" style="max-height:80px;object-fit:cover;" />
-                                </div>
-                                <div class="col-8">
-                                    <div class="row g-1">
-                                        <div class="col-7">
-                                            <label class="form-label mb-0 small">Giá</label>
-                                            <input name="salePrice" class="form-control form-control-sm money-input"
-                                                   value="@p.Price" />
-                                        </div>
-                                        <div class="col-5">
-                                            <label class="form-label mb-0 small">SL</label>
-                                            <input type="number" name="quantity" min="1" value="1"
-                                                   class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <button class="btn btn-sm btn-primary mt-2 w-100">
-                                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    }
-                }
-                else
-                {
-                    <p class="text-muted text-center mt-3">Không tìm thấy mặt hàng nào</p>
-                }
-            </div>
-
-            @if (products != null && products.PageCount > 1)
-            {
-                <div class="card-footer">
-                    <ul class="pagination justify-content-between mb-0">
-                        @if (products.HasPreviousPage)
-                        {
-                            <li class="page-item">
-                                <a class="page-link" href="~/Order/Create?searchValue=@searchValue&page=@(products.Page - 1)">
-                                    <i class="bi bi-chevron-left"></i>
-                                </a>
-                            </li>
-                        }
-                        <li class="page-item disabled">
-                            <span class="page-link small">Trang @products.Page / @products.PageCount</span>
-                        </li>
-                        @if (products.HasNextPage)
-                        {
-                            <li class="page-item">
-                                <a class="page-link" href="~/Order/Create?searchValue=@searchValue&page=@(products.Page + 1)">
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-                            </li>
-                        }
-                    </ul>
+            <div class="card-body p-2">
+                <!-- Ô tìm kiếm -->
+                <div class="input-group mb-2">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="productSearch" class="form-control"
+                           placeholder="Tên mặt hàng..." autocomplete="off" />
+                    <button class="btn btn-outline-secondary" id="btnClearSearch" type="button"
+                            style="display:none;" title="Xóa">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
-            }
+
+                <!-- Kết quả tìm kiếm -->
+                <div id="productList">
+                    <p class="text-muted text-center small mt-4">
+                        <i class="bi bi-arrow-up me-1"></i>Gõ tên để tìm mặt hàng
+                    </p>
+                </div>
+
+                <!-- Phân trang -->
+                <div id="productPager" class="d-flex justify-content-between align-items-center mt-2"
+                     style="display:none;">
+                    <button class="btn btn-sm btn-outline-primary" id="btnPrev" disabled>
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <span id="pagerInfo" class="small text-muted"></span>
+                    <button class="btn btn-sm btn-outline-primary" id="btnNext" disabled>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- CỘT PHẢI: Giỏ hàng + Thông tin khách hàng -->
+    <!-- ===== CỘT PHẢI: Giỏ hàng + Thông tin khách hàng ===== -->
     <div class="col-8">
         <!-- GIỎ HÀNG -->
         <div class="card card-outline card-success mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="bi bi-cart me-1"></i> Danh sách mặt hàng đã chọn</h5>
+                <h5 class="mb-0">
+                    <i class="bi bi-cart me-1"></i> Giỏ hàng
+                    <span class="badge bg-success ms-1">@Model.Count()</span>
+                </h5>
                 @if (Model.Any())
                 {
                     <a class="btn btn-sm btn-danger open-modal" href="~/Order/ClearCart">
-                        <i class="bi bi-trash"></i> Xóa giỏ hàng
+                        <i class="bi bi-trash"></i> Xóa giỏ
                     </a>
                 }
             </div>
             <div class="card-body p-1">
-                <table class="table table-bordered table-hover align-middle mb-0">
+                <table class="table table-bordered table-hover align-middle mb-0 small">
                     <thead class="table-success">
                         <tr>
-                            <th class="text-center">#</th>
+                            <th class="text-center" style="width:36px;">#</th>
                             <th>Tên hàng</th>
-                            <th class="text-center" style="width:80px;">SL</th>
-                            <th class="text-end" style="width:130px;">Giá</th>
-                            <th class="text-end" style="width:130px;">Thành tiền</th>
-                            <th style="width:80px;"></th>
+                            <th class="text-center" style="width:55px;">SL</th>
+                            <th class="text-end" style="width:110px;">Đơn giá (₫)</th>
+                            <th class="text-end" style="width:110px;">Thành tiền</th>
+                            <th style="width:65px;"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,12 +93,13 @@
                         @foreach (var item in Model)
                         {
                             stt++;
+                            var prod = cartProducts.GetValueOrDefault(item.ProductID);
                             <tr>
                                 <td class="text-center">@stt</td>
-                                <td>Mặt hàng #@item.ProductID</td>
+                                <td>@(prod?.ProductName ?? $"#{item.ProductID}")</td>
                                 <td class="text-center">@item.Quantity</td>
                                 <td class="text-end">@item.SalePrice.ToString("N0")</td>
-                                <td class="text-end">@item.TotalPrice.ToString("N0")</td>
+                                <td class="text-end fw-semibold">@item.TotalPrice.ToString("N0")</td>
                                 <td class="text-center text-nowrap">
                                     <a class="btn btn-sm btn-primary open-modal"
                                        href="~/Order/EditCartItem?productId=@item.ProductID">
@@ -140,7 +107,7 @@
                                     </a>
                                     <a class="btn btn-sm btn-danger open-modal"
                                        href="~/Order/DeleteCartItem?productId=@item.ProductID">
-                                        <i class="bi bi-dash"></i>
+                                        <i class="bi bi-dash-circle"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -148,10 +115,10 @@
                     </tbody>
                     @if (Model.Any())
                     {
-                        <tfoot>
+                        <tfoot class="table-light">
                             <tr>
                                 <th colspan="4" class="text-end">Tổng cộng:</th>
-                                <th class="text-end">@total.ToString("N0")</th>
+                                <th class="text-end text-danger">@total.ToString("N0") ₫</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -163,41 +130,58 @@
         <!-- THÔNG TIN KHÁCH HÀNG & GIAO HÀNG -->
         <div class="card card-outline card-info">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-person me-1"></i> Thông tin khách hàng &amp; nơi giao hàng</h5>
+                <h5 class="mb-0"><i class="bi bi-person me-1"></i> Thông tin khách hàng &amp; giao hàng</h5>
             </div>
             <div class="card-body">
-                <form method="post" action="~/Order/InitOrder">
-                    <div class="row mb-3">
-                        <label class="col-md-2 col-form-label">Khách hàng</label>
-                        <div class="col-md-10">
-                            <select name="customerId" class="form-select">
-                                @foreach (var c in (ViewBag.Customers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
-                                {
-                                    <option value="@c.Value">@c.Text</option>
-                                }
-                            </select>
+                <form method="post" action="~/Order/InitOrder" id="formInitOrder">
+                    <input type="hidden" name="customerId" id="customerId" value="0" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Khách hàng</label>
+                        <div class="position-relative">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-circle"></i></span>
+                                <input type="text" id="customerSearch" class="form-control"
+                                       placeholder="Gõ tên để tìm kiếm... (bỏ trống = khách vãng lai)"
+                                       autocomplete="off" />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        id="btnClearCustomer" style="display:none;" title="Xóa">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                            <div id="customerSuggest"
+                                 class="border rounded bg-white shadow position-absolute w-100"
+                                 style="display:none;z-index:1050;max-height:240px;overflow-y:auto;top:100%;">
+                            </div>
                         </div>
+                        <div id="customerInfo" class="mt-2 p-2 bg-light rounded border small" style="display:none;">
+                            <span class="fw-semibold"><i class="bi bi-person me-1"></i></span><span id="infoName"></span>
+                            &nbsp;|&nbsp;<i class="bi bi-telephone me-1"></i><span id="infoPhone"></span>
+                            &nbsp;|&nbsp;<i class="bi bi-envelope me-1"></i><span id="infoEmail"></span>
+                        </div>
+                        <small class="text-muted">Để trống nếu là khách vãng lai</small>
                     </div>
+
                     <div class="row mb-3">
-                        <label class="col-md-2 col-form-label">Tỉnh/thành</label>
-                        <div class="col-md-10">
-                            <select name="deliveryProvince" class="form-select">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Tỉnh/thành giao hàng</label>
+                            <select name="deliveryProvince" id="deliveryProvince" class="form-select">
                                 @foreach (var p in (ViewBag.Provinces as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
                                 {
                                     <option value="@p.Value">@p.Text</option>
                                 }
                             </select>
                         </div>
-                    </div>
-                    <div class="row mb-3">
-                        <label class="col-md-2 col-form-label">Địa chỉ</label>
-                        <div class="col-md-10">
-                            <textarea name="deliveryAddress" class="form-control" rows="2"
-                                      placeholder="Nhập địa chỉ giao hàng"></textarea>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">Địa chỉ giao hàng</label>
+                            <input type="text" name="deliveryAddress" id="deliveryAddress"
+                                   class="form-control" placeholder="Số nhà, đường, phường/xã..." />
                         </div>
                     </div>
+
                     <div class="text-end">
-                        <button type="submit" class="btn btn-primary" @(!Model.Any() ? "disabled" : "")>
+                        <button type="submit" class="btn btn-success btn-lg"
+                                @(!Model.Any() ? "disabled" : "")>
                             <i class="bi bi-check-circle me-1"></i> Lập đơn hàng
                         </button>
                     </div>
@@ -206,3 +190,271 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+(function () {
+    // ================================================================
+    // PHẦN 1: TÌM KIẾM MẶT HÀNG
+    // ================================================================
+    const productSearch  = document.getElementById('productSearch');
+    const productList    = document.getElementById('productList');
+    const productPager   = document.getElementById('productPager');
+    const btnPrev        = document.getElementById('btnPrev');
+    const btnNext        = document.getElementById('btnNext');
+    const pagerInfo      = document.getElementById('pagerInfo');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+
+    let currentQ    = '';
+    let currentPage = 1;
+    let totalPages  = 1;
+    let searchTimer = null;
+
+    productSearch.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        const q = this.value.trim();
+        btnClearSearch.style.display = q ? 'inline-block' : 'none';
+        if (!q) { showEmptyHint(); return; }
+        // Reset pager ngay khi từ khóa thay đổi, không chờ fetch xong
+        currentPage = 1;
+        totalPages  = 1;
+        productPager.style.display = 'none';
+        searchTimer = setTimeout(() => doSearch(q, 1), 350);
+    });
+
+    btnClearSearch.addEventListener('click', () => {
+        productSearch.value = '';
+        btnClearSearch.style.display = 'none';
+        showEmptyHint();
+        productSearch.focus();
+    });
+
+    btnPrev.addEventListener('click', () => {
+        const q = productSearch.value.trim();
+        if (currentPage > 1 && q) doSearch(q, currentPage - 1);
+    });
+    btnNext.addEventListener('click', () => {
+        const q = productSearch.value.trim();
+        if (currentPage < totalPages && q) doSearch(q, currentPage + 1);
+    });
+
+    function doSearch(q, page) {
+        currentQ = q;
+        productList.innerHTML = '<p class="text-center text-muted small py-3"><i class="bi bi-hourglass-split me-1"></i>Đang tìm...</p>';
+
+        fetch('/Order/SearchProducts?q=' + encodeURIComponent(q) + '&page=' + page)
+            .then(r => r.json())
+            .then(data => {
+                renderProducts(data);
+                // Scroll về đầu danh sách để thấy kết quả trang mới ngay
+                productList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(() => {
+                productList.innerHTML = '<p class="text-danger small text-center">Lỗi tải dữ liệu</p>';
+            });
+    }
+
+    function renderProducts(data) {
+        currentPage = data.page;
+        totalPages  = data.pageCount;
+
+        if (!data.items || !data.items.length) {
+            productList.innerHTML = '<p class="text-muted text-center small py-3">Không tìm thấy mặt hàng nào</p>';
+            productPager.style.display = 'none';
+            return;
+        }
+
+        productList.innerHTML = data.items.map(p => `
+            <div class="border rounded p-2 mb-2 product-card">
+                <div class="d-flex gap-2 align-items-start">
+                    <img src="/images/products/${esc(p.photo)}"
+                         style="width:52px;height:52px;object-fit:cover;border-radius:4px;flex-shrink:0;" />
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold small">${esc(p.productName)}</div>
+                        <div class="text-muted small">${esc(p.unit)}</div>
+                        <div class="row g-1 mt-1">
+                            <div class="col-6">
+                                <label class="form-label mb-0" style="font-size:11px;">Đơn giá (₫)</label>
+                                <input type="number" class="form-control form-control-sm price-input"
+                                       value="${p.price}" min="0"
+                                       data-pid="${p.productID}" />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label mb-0" style="font-size:11px;">Số lượng</label>
+                                <input type="number" class="form-control form-control-sm qty-input"
+                                       value="1" min="1"
+                                       data-pid="${p.productID}" />
+                            </div>
+                            <div class="col-2 d-flex align-items-end">
+                                <button class="btn btn-sm btn-primary w-100 btn-add-cart"
+                                        data-pid="${p.productID}" title="Thêm vào giỏ">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // Pager
+        if (totalPages > 1) {
+            productPager.style.removeProperty('display');
+            pagerInfo.textContent = `Trang ${currentPage}/${totalPages}`;
+            btnPrev.disabled = currentPage <= 1;
+            btnNext.disabled = currentPage >= totalPages;
+        } else {
+            productPager.style.display = 'none';
+        }
+
+        // Sự kiện thêm vào giỏ
+        productList.querySelectorAll('.btn-add-cart').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const pid      = this.dataset.pid;
+                const card     = this.closest('.product-card');
+                const price    = card.querySelector('.price-input').value;
+                const quantity = card.querySelector('.qty-input').value;
+                addToCart(pid, quantity, price, this);
+            });
+        });
+    }
+
+    function addToCart(productId, quantity, salePrice, btn) {
+        const orig = btn.innerHTML;
+        btn.disabled  = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+
+        const form = new FormData();
+        form.append('productId', productId);
+        form.append('quantity',  quantity);
+        form.append('salePrice', salePrice);
+
+        fetch('/Order/AddToCart', {
+            method: 'POST',
+            headers: { 'RequestVerificationToken': getAntiForgeryToken() },
+            body: form
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                btn.innerHTML = '<i class="bi bi-check-circle-fill text-white"></i>';
+                // Reload trang để cập nhật giỏ hàng
+                setTimeout(() => location.reload(), 600);
+            } else {
+                btn.innerHTML = orig;
+                btn.disabled  = false;
+                alert(res.message || 'Lỗi thêm vào giỏ');
+            }
+        })
+        .catch(() => { btn.innerHTML = orig; btn.disabled = false; });
+    }
+
+    function getAntiForgeryToken() {
+        const el = document.querySelector('input[name="__RequestVerificationToken"]');
+        return el ? el.value : '';
+    }
+
+    function showEmptyHint() {
+        currentPage = 1; totalPages = 1;
+        productList.innerHTML = '<p class="text-muted text-center small mt-4"><i class="bi bi-arrow-up me-1"></i>Gõ tên để tìm mặt hàng</p>';
+        productPager.style.display = 'none';
+    }
+
+    function esc(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ================================================================
+    // PHẦN 2: TÌM KIẾM KHÁCH HÀNG
+    // ================================================================
+    const customerSearch = document.getElementById('customerSearch');
+    const suggestBox     = document.getElementById('customerSuggest');
+    const customerIdEl   = document.getElementById('customerId');
+    const customerInfo   = document.getElementById('customerInfo');
+    const btnClearCust   = document.getElementById('btnClearCustomer');
+    const selProvince    = document.getElementById('deliveryProvince');
+    const txtAddress     = document.getElementById('deliveryAddress');
+
+    let custTimer = null;
+
+    customerSearch.addEventListener('input', function () {
+        clearTimeout(custTimer);
+        const q = this.value.trim();
+        if (q.length < 1) { hideSuggest(); return; }
+        custTimer = setTimeout(() => fetchCustomers(q), 300);
+    });
+
+    function fetchCustomers(q) {
+        fetch('/Order/SearchCustomers?q=' + encodeURIComponent(q))
+            .then(r => r.json())
+            .then(data => renderSuggest(data))
+            .catch(() => hideSuggest());
+    }
+
+    function renderSuggest(customers) {
+        if (!customers.length) {
+            suggestBox.innerHTML = '<div class="p-2 text-muted small">Không tìm thấy khách hàng</div>';
+            suggestBox.style.display = 'block';
+            return;
+        }
+        suggestBox.innerHTML = customers.map(c => `
+            <div class="suggest-item px-3 py-2 border-bottom"
+                 style="cursor:pointer;"
+                 data-id="${c.customerID}"
+                 data-name="${esc(c.customerName)}"
+                 data-phone="${esc(c.phone || '')}"
+                 data-email="${esc(c.email || '')}"
+                 data-province="${esc(c.province || '')}"
+                 data-address="${esc(c.address || '')}">
+                <div class="fw-semibold small">${esc(c.customerName)}</div>
+                <div class="text-muted" style="font-size:12px;">
+                    ${c.phone ? '<i class="bi bi-telephone me-1"></i>' + esc(c.phone) : ''}
+                    ${c.email ? '&nbsp;<i class="bi bi-envelope me-1"></i>' + esc(c.email) : ''}
+                </div>
+            </div>
+        `).join('');
+        suggestBox.style.display = 'block';
+
+        suggestBox.querySelectorAll('.suggest-item').forEach(el => {
+            el.addEventListener('mouseenter', () => el.style.background = '#f0f4ff');
+            el.addEventListener('mouseleave', () => el.style.background = '');
+            el.addEventListener('click', () => {
+                customerIdEl.value         = el.dataset.id;
+                customerSearch.value       = el.dataset.name;
+                document.getElementById('infoName').textContent  = el.dataset.name;
+                document.getElementById('infoPhone').textContent = el.dataset.phone;
+                document.getElementById('infoEmail').textContent = el.dataset.email;
+                customerInfo.style.display = 'block';
+                btnClearCust.style.display = 'inline-block';
+                if (el.dataset.province) {
+                    const opt = Array.from(selProvince.options).find(o => o.value === el.dataset.province);
+                    if (opt) selProvince.value = el.dataset.province;
+                }
+                if (el.dataset.address) txtAddress.value = el.dataset.address;
+                hideSuggest();
+            });
+        });
+    }
+
+    btnClearCust.addEventListener('click', () => {
+        customerIdEl.value         = '0';
+        customerSearch.value       = '';
+        customerInfo.style.display = 'none';
+        btnClearCust.style.display = 'none';
+        customerSearch.focus();
+    });
+
+    document.addEventListener('click', e => {
+        if (!customerSearch.contains(e.target) && !suggestBox.contains(e.target))
+            hideSuggest();
+    });
+
+    function hideSuggest() {
+        suggestBox.style.display = 'none';
+        suggestBox.innerHTML = '';
+    }
+})();
+</script>
+}

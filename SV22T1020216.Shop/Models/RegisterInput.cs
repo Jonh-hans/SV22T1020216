@@ -39,5 +39,9 @@ namespace SV22T1020216.Shop.Models
         [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp")]
         [Display(Name = "Xác nhận mật khẩu")]
         public string ConfirmPassword { get; set; } = "";
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "Vui lòng đồng ý với Điều khoản sử dụng")]
+        [Display(Name = "Đồng ý điều khoản")]
+        public bool AgreeTerms { get; set; } = false;
     }
 }

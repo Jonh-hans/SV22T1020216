@@ -15,7 +15,7 @@ namespace SV22T1020216.DataLayers.SQLServer
             var sql = @"
                 SELECT * FROM (
                     SELECT  ROW_NUMBER() OVER(ORDER BY CategoryName) AS RowNumber,
-                            CategoryID, CategoryName, Description
+                            CategoryID, CategoryName, Description, Photo
                     FROM    Categories
                     WHERE   (@SearchValue = N'' OR CategoryName LIKE @SearchValue)
                 ) AS t
@@ -52,8 +52,8 @@ namespace SV22T1020216.DataLayers.SQLServer
         public async Task<int> AddAsync(Category data)
         {
             using var conn = OpenConnection();
-            var sql = @"INSERT INTO Categories(CategoryName, Description)
-                        VALUES(@CategoryName, @Description);
+            var sql = @"INSERT INTO Categories(CategoryName, Description, Photo)
+                        VALUES(@CategoryName, @Description, @Photo);
                         SELECT SCOPE_IDENTITY();";
             return (int)await conn.ExecuteScalarAsync<decimal>(sql, data);
         }
@@ -62,7 +62,7 @@ namespace SV22T1020216.DataLayers.SQLServer
         {
             using var conn = OpenConnection();
             return await conn.ExecuteAsync(
-                "UPDATE Categories SET CategoryName=@CategoryName, Description=@Description WHERE CategoryID=@CategoryID",
+                "UPDATE Categories SET CategoryName=@CategoryName, Description=@Description, Photo=@Photo WHERE CategoryID=@CategoryID",
                 data) > 0;
         }
 

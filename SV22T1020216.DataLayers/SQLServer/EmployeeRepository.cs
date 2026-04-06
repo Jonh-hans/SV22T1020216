@@ -52,10 +52,13 @@ namespace SV22T1020216.DataLayers.SQLServer
 
         public async Task<int> AddAsync(Employee data)
         {
+            // Mật khẩu mặc định "123456" được hash trước khi lưu
+            var defaultPassword = PasswordHelper.Hash("123456");
+
             using var conn = OpenConnection();
             var sql = @"
                 INSERT INTO Employees(FullName,BirthDate,Address,Phone,Email,Password,Photo,IsWorking,RoleNames)
-                VALUES(@FullName,@BirthDate,@Address,@Phone,@Email,'123456',@Photo,@IsWorking,@RoleNames);
+                VALUES(@FullName,@BirthDate,@Address,@Phone,@Email,@Password,@Photo,@IsWorking,@RoleNames);
                 SELECT SCOPE_IDENTITY();";
             return (int)await conn.ExecuteScalarAsync<decimal>(sql, new
             {
@@ -64,6 +67,7 @@ namespace SV22T1020216.DataLayers.SQLServer
                 Address   = data.Address   ?? "",
                 Phone     = data.Phone     ?? "",
                 data.Email,
+                Password  = defaultPassword,
                 Photo     = data.Photo     ?? "nophoto.png",
                 IsWorking = data.IsWorking ?? true,
                 RoleNames = data.RoleNames ?? ""
@@ -114,13 +118,18 @@ namespace SV22T1020216.DataLayers.SQLServer
                 new { email, id }) == 0;
         }
 
-        // Dùng cho EmployeeController.SavePassword
+        /// <summary>
+        /// Đổi mật khẩu theo EmployeeID (dùng cho EmployeeController — admin reset pass).
+        /// newPassword là plain-text, sẽ được hash trước khi lưu.
+        /// </summary>
         public async Task<bool> ChangePasswordAsync(int employeeID, string newPassword)
         {
+            var hashedPassword = PasswordHelper.Hash(newPassword);
+
             using var conn = OpenConnection();
             return await conn.ExecuteAsync(
-                "UPDATE Employees SET Password=@newPassword WHERE EmployeeID=@employeeID",
-                new { newPassword, employeeID }) > 0;
+                "UPDATE Employees SET Password=@hashedPassword WHERE EmployeeID=@employeeID",
+                new { hashedPassword, employeeID }) > 0;
         }
     }
 }

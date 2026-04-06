@@ -49,7 +49,7 @@ namespace SV22T1020216.Admin.Controllers
 
         // 4. Lưu dữ liệu (bổ sung hoặc cập nhật)
         [HttpPost]
-        public async Task<IActionResult> SaveData(Category data)
+        public async Task<IActionResult> SaveData(Category data, IFormFile? uploadPhoto)
         {
             ViewBag.Title = data.CategoryID == 0 ? "Bổ sung Loại hàng" : "Cập nhật Loại hàng";
 
@@ -61,6 +61,23 @@ namespace SV22T1020216.Admin.Controllers
 
             try
             {
+                // Xử lý upload ảnh (tương tự Product)
+                if (uploadPhoto != null)
+                {
+                    var fileName = $"{Guid.NewGuid()}{Path.GetExtension(uploadPhoto.FileName)}";
+                    var filePath = Path.Combine(ApplicationContext.WWWRootPath, "images/categories", fileName);
+
+                    // Tạo thư mục nếu chưa có
+                    Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await uploadPhoto.CopyToAsync(stream);
+                    }
+                    data.Photo = fileName;
+                }
+
+                if (string.IsNullOrEmpty(data.Photo)) data.Photo = "nophoto.png";
                 if (string.IsNullOrEmpty(data.Description)) data.Description = "";
 
                 if (data.CategoryID == 0)

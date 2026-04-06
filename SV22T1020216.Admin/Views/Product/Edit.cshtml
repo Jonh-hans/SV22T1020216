@@ -3,14 +3,14 @@
 }
 @section PageToolBar {
     <button type="submit" form="formEdit" class="btn btn-primary">
-        <i class="bi bi-save"></i> Lưu dữ liệu
+        <i class="bi bi-save me-1"></i> Lưu dữ liệu
     </button>
     <a href="~/Product" class="btn btn-secondary ms-1">
-        <i class="bi bi-arrow-left"></i> Quay lại
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
     </a>
 }
 
-<div class="row justify-content-center">
+<div class="row">
     <div class="col-12">
         <div class="card card-primary card-outline">
             <div class="card-header">
@@ -19,68 +19,105 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form id="formEdit" method="post" action="~/Product/SaveData" enctype="multipart/form-data">
+                <form id="formEdit" method="post" action="~/Product/SaveData"
+                      enctype="multipart/form-data">
                     <input type="hidden" name="ProductID" value="@Model.ProductID" />
-                    <input type="hidden" name="Photo" value="@Model.Photo" />
+                    <input type="hidden" name="Photo"     value="@Model.Photo" />
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
 
                     @if (!ViewData.ModelState.IsValid)
                     {
                         <div class="alert alert-danger">
                             @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                             {
-                                <div>@error.ErrorMessage</div>
+                                <div><i class="bi bi-exclamation-circle me-1"></i>@error.ErrorMessage</div>
                             }
                         </div>
                     }
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Tên mặt hàng <span class="text-danger">*</span></label>
-                        <div class="col-sm-9">
+                        <label class="col-sm-2 col-form-label fw-semibold">
+                            Tên mặt hàng <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-10">
                             <input type="text" name="ProductName" class="form-control"
-                                   value="@Model.ProductName" placeholder="Nhập tên mặt hàng" autofocus />
+                                   value="@Model.ProductName"
+                                   placeholder="Nhập tên mặt hàng" autofocus />
                         </div>
                     </div>
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Loại hàng</label>
-                        <div class="col-sm-3">
+                        <label class="col-sm-2 col-form-label fw-semibold">Loại hàng</label>
+                        <div class="col-sm-4">
                             <select name="CategoryID" class="form-select">
                                 @foreach (var item in (ViewBag.Categories as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
                                 {
-                                    <option value="@item.Value" selected="@(item.Value == Model.CategoryID?.ToString())">@item.Text</option>
+                                    if (item.Value == Model.CategoryID?.ToString())
+                                    {
+                                        <option value="@item.Value" selected>@item.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
                                 }
                             </select>
                         </div>
-                        <label class="col-sm-2 col-form-label text-end">Nhà cung cấp</label>
+                        <label class="col-sm-2 col-form-label fw-semibold text-sm-end">Nhà cung cấp</label>
                         <div class="col-sm-4">
                             <select name="SupplierID" class="form-select">
                                 @foreach (var item in (ViewBag.Suppliers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
                                 {
-                                    <option value="@item.Value" selected="@(item.Value == Model.SupplierID?.ToString())">@item.Text</option>
+                                    if (item.Value == Model.SupplierID?.ToString())
+                                    {
+                                        <option value="@item.Value" selected>@item.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
                                 }
                             </select>
                         </div>
                     </div>
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Đơn vị tính <span class="text-danger">*</span></label>
-                        <div class="col-sm-3">
+                        <label class="col-sm-2 col-form-label fw-semibold">
+                            Đơn vị tính <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-2">
                             <input type="text" name="Unit" class="form-control"
                                    value="@Model.Unit" placeholder="cái, hộp, kg..." />
                         </div>
-                        <label class="col-sm-2 col-form-label text-end">Giá <span class="text-danger">*</span></label>
-                        <div class="col-sm-4">
-                            <input type="text" name="Price" class="form-control money-input"
-                                   value="@Model.Price" placeholder="Giá bán" />
+                        <label class="col-sm-2 col-form-label fw-semibold text-sm-end">
+                            Giá bán (₫) <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-3">
+                            @* Dùng type="text", value hiển thị số nguyên không format,
+                               ProductController sẽ parse bằng InvariantCulture *@
+                            <input type="text" name="Price" class="form-control"
+                                   value="@((long)Model.Price)"
+                                   placeholder="Nhập giá bán" />
                         </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Trạng thái</label>
-                        <div class="col-sm-9">
-                            <div class="form-check form-switch mt-2">
-                                <input class="form-check-input" type="checkbox" name="IsSelling"
-                                       id="IsSelling" value="true"
+                        <div class="col-sm-3 d-flex align-items-center">
+                            <div class="form-check form-switch ms-3">
+                                <input class="form-check-input" type="checkbox"
+                                       name="IsSelling" id="IsSelling" value="true"
                                        @(Model.IsSelling ? "checked" : "") />
                                 <label class="form-check-label" for="IsSelling">Đang bán</label>
                             </div>
@@ -88,21 +125,25 @@
                     </div>
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Ảnh đại diện</label>
-                        <div class="col-sm-9">
-                            <input type="file" name="uploadPhoto" class="form-control" accept="image/*"
-                                   onchange="previewImage(this, 'imgPreview')" />
-                            <div class="mt-2">
+                        <label class="col-sm-2 col-form-label fw-semibold">Ảnh đại diện</label>
+                        <div class="col-sm-10">
+                            <div class="d-flex align-items-start gap-3">
                                 <img id="imgPreview"
                                      src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
-                                     class="img-thumbnail" style="max-height:160px;" />
+                                     style="width:100px;height:100px;object-fit:cover;border:1px solid #dee2e6;border-radius:6px;" />
+                                <div>
+                                    <input type="file" name="uploadPhoto" class="form-control"
+                                           accept="image/*"
+                                           onchange="previewImage(this, 'imgPreview')" />
+                                    <small class="text-muted">Để trống nếu không thay đổi ảnh</small>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 col-form-label">Mô tả</label>
-                        <div class="col-sm-9">
+                        <label class="col-sm-2 col-form-label fw-semibold">Mô tả</label>
+                        <div class="col-sm-10">
                             <textarea name="ProductDescription" class="form-control" rows="4"
                                       placeholder="Nhập mô tả mặt hàng">@Model.ProductDescription</textarea>
                         </div>
@@ -115,6 +156,21 @@
 
 @if (Model.ProductID > 0)
 {
-    await Html.RenderPartialAsync("ListPhotos", await SV22T1020216.BusinessLayer.CatalogDataService.ListPhotosAsync(Model.ProductID));
-    await Html.RenderPartialAsync("ListAttributes", await SV22T1020216.BusinessLayer.CatalogDataService.ListAttributesAsync(Model.ProductID));
+    var photos     = await SV22T1020216.BusinessLayer.CatalogDataService.ListPhotosAsync(Model.ProductID);
+    var attributes = await SV22T1020216.BusinessLayer.CatalogDataService.ListAttributesAsync(Model.ProductID);
+    ViewData["ProductID"] = Model.ProductID;
+    await Html.RenderPartialAsync("ListPhotos",     photos);
+    await Html.RenderPartialAsync("ListAttributes", attributes);
+}
+
+@section Scripts {
+    <script>
+        function previewImage(input, imgId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = e => document.getElementById(imgId).src = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 }

@@ -13,9 +13,10 @@ namespace SV22T1020216.Shop.Controllers
             _logger = logger;
         }
 
+        // Trang chủ -> chuyển thẳng sang danh sách mặt hàng
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Product");
         }
 
         public IActionResult Privacy()

@@ -3,54 +3,61 @@
 }
 @section PageToolBar {
     <button type="submit" form="formEdit" class="btn btn-primary">
-        <i class="bi bi-save"></i> Lưu thuộc tính
+        <i class="bi bi-save me-1"></i> Lưu thuộc tính
     </button>
-    <a href="~/Product/Edit/@Model.ProductID#attributes" class="btn btn-secondary ms-1">
-        <i class="bi bi-arrow-left"></i> Quay lại
+    <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
     </a>
 }
 
 <div class="row justify-content-center">
-    <div class="col-12">
+    <div class="col-md-8">
         <div class="card card-success card-outline">
             <div class="card-header">
-                <h5 class="mb-0">Thông tin thuộc tính mặt hàng</h5>
+                <h5 class="mb-0">
+                    <i class="bi bi-tag me-2"></i>@ViewBag.Title
+                </h5>
             </div>
             <div class="card-body">
                 <form id="formEdit" method="post" action="~/Product/SaveAttribute">
                     <input type="hidden" name="AttributeID" value="@Model.AttributeID" />
-                    <input type="hidden" name="ProductID" value="@Model.ProductID" />
+                    <input type="hidden" name="ProductID"   value="@Model.ProductID" />
 
                     @if (!ViewData.ModelState.IsValid)
                     {
                         <div class="alert alert-danger">
                             @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                             {
-                                <div>@error.ErrorMessage</div>
+                                <div><i class="bi bi-exclamation-circle me-1"></i>@error.ErrorMessage</div>
                             }
                         </div>
                     }
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 fw-semibold">Tên thuộc tính <span class="text-danger">*</span></label>
+                        <label class="col-sm-3 col-form-label fw-semibold">
+                            Tên thuộc tính <span class="text-danger">*</span>
+                        </label>
                         <div class="col-sm-9">
                             <input type="text" name="AttributeName" class="form-control"
                                    value="@Model.AttributeName"
-                                   placeholder="Ví dụ: Màu sắc, Kích thước" autofocus />
+                                   placeholder="VD: Màu sắc, Kích thước, Chất liệu..."
+                                   autofocus />
                         </div>
                     </div>
 
                     <div class="row mb-3">
-                        <label class="col-sm-3 fw-semibold">Giá trị thuộc tính <span class="text-danger">*</span></label>
+                        <label class="col-sm-3 col-form-label fw-semibold">
+                            Giá trị <span class="text-danger">*</span>
+                        </label>
                         <div class="col-sm-9">
                             <input type="text" name="AttributeValue" class="form-control"
                                    value="@Model.AttributeValue"
-                                   placeholder="Ví dụ: Đỏ, XL, 500g" />
+                                   placeholder="VD: Đỏ, XL, Inox 304..." />
                         </div>
                     </div>
 
-                    <div class="row mb-4">
-                        <label class="col-sm-3 fw-semibold">Thứ tự hiển thị</label>
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label fw-semibold">Thứ tự hiển thị</label>
                         <div class="col-sm-3">
                             <input type="number" name="DisplayOrder" class="form-control"
                                    value="@Model.DisplayOrder" min="1" />

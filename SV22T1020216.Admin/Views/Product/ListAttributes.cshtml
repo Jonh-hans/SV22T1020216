@@ -1,6 +1,9 @@
 @model IEnumerable<SV22T1020216.Models.Catalog.ProductAttribute>
 @{
-    int productId = ViewBag.ProductID ?? (Model.FirstOrDefault()?.ProductID ?? 0);
+    int productId = (int)(ViewData["ProductID"]
+                    ?? ViewBag.ProductID
+                    ?? Model.FirstOrDefault()?.ProductID
+                    ?? 0);
 }
 
 <div class="card card-success card-outline mt-3" id="attributes">
@@ -36,13 +39,18 @@
                             <td>@item.AttributeValue</td>
                             <td class="text-center">@item.DisplayOrder</td>
                             <td class="text-center text-nowrap">
-                                <a href="~/Product/EditAttribute/@productId?attributeId=@item.AttributeID" class="btn btn-sm btn-primary" title="Cập nhật">
+                                <a href="~/Product/EditAttribute/@productId?attributeId=@item.AttributeID"
+                                   class="btn btn-sm btn-primary" title="Cập nhật">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="~/Product/DeleteAttribute/@productId?attributeId=@item.AttributeID" class="btn btn-sm btn-danger" title="Xóa"
-                                   onclick="return confirm('Bạn có chắc muốn xóa thuộc tính này không?')">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+                                <form method="post" action="~/Product/DeleteAttribute" class="d-inline"
+                                      onsubmit="return confirm('Xóa thuộc tính này?')">
+                                    <input type="hidden" name="id"          value="@productId" />
+                                    <input type="hidden" name="attributeId" value="@item.AttributeID" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     }

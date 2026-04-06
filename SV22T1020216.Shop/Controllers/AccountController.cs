@@ -243,6 +243,12 @@ namespace SV22T1020216.Shop.Controllers
                 return View(model);
             }
 
+            if (model.NewPassword == model.OldPassword)
+            {
+                ModelState.AddModelError(nameof(model.NewPassword), "Mật khẩu mới phải khác mật khẩu hiện tại");
+                return View(model);
+            }
+
             try
             {
                 await PartnerDataService.ChangeCustomerPasswordAsync(model.CustomerID, model.NewPassword);

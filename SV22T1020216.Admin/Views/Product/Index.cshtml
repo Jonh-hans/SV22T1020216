@@ -8,6 +8,14 @@
     </a>
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 @if (TempData["ErrorMessage"] != null)
 {
     <div class="alert alert-danger alert-dismissible fade show">
@@ -23,43 +31,60 @@
               action="~/Product/Search"
               data-target="searchResult"
               onsubmit="paginationSearch(event, this, 1)">
-            <div class="row g-2">
+            <div class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label">Loại hàng</label>
-                    <select name="categoryId" class="form-select">
+                    <select name="CategoryID" class="form-select">
                         @foreach (var item in (ViewBag.Categories as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
                         {
-                            <option value="@item.Value" selected="@(item.Value == Model.CategoryID.ToString())">@item.Text</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Nhà cung cấp</label>
-                    <select name="supplierId" class="form-select">
-                        @foreach (var item in (ViewBag.Suppliers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
-                        {
-                            <option value="@item.Value" selected="@(item.Value == Model.SupplierID.ToString())">@item.Text</option>
+                            if (item.Value == Model.CategoryID.ToString())
+                            {
+                                <option value="@item.Value" selected>@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
                         }
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Khoảng giá</label>
+                    <label class="form-label">Nhà cung cấp</label>
+                    <select name="SupplierID" class="form-select">
+                        @foreach (var item in (ViewBag.Suppliers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
+                        {
+                            if (item.Value == Model.SupplierID.ToString())
+                            {
+                                <option value="@item.Value" selected>@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Khoảng giá (₫)</label>
                     <div class="input-group">
-                        <input type="text" name="minPrice" class="form-control money-input"
-                               value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString() : "")" placeholder="Từ" />
+                        <input type="number" name="MinPrice" class="form-control"
+                               value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("0") : "")"
+                               placeholder="Từ" min="0" />
                         <span class="input-group-text">-</span>
-                        <input type="text" name="maxPrice" class="form-control money-input"
-                               value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString() : "")" placeholder="Đến" />
+                        <input type="number" name="MaxPrice" class="form-control"
+                               value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("0") : "")"
+                               placeholder="Đến" min="0" />
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label">Tên mặt hàng</label>
                     <div class="input-group">
-                        <input type="text" name="searchValue" class="form-control"
-                               value="@Model.SearchValue" placeholder="Tên mặt hàng..." autofocus />
-                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
-                        <button class="btn btn-info d-flex align-items-center">
-                            <i class="bi bi-search me-1"></i>
+                        <input type="text" name="SearchValue" class="form-control"
+                               value="@Model.SearchValue"
+                               placeholder="Nhập tên mặt hàng..." autofocus />
+                        <input type="hidden" name="PageSize" value="@Model.PageSize" />
+                        <button class="btn btn-info">
+                            <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>

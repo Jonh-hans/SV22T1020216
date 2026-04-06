@@ -8,6 +8,13 @@
     </a>
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 @if (TempData["ErrorMessage"] != null)
 {
     <div class="alert alert-danger alert-dismissible fade show">
@@ -23,25 +30,31 @@
               action="~/Order/Search"
               data-target="searchResult"
               onsubmit="paginationSearch(event, this, 1)">
-
             <div class="row g-2">
                 <div class="col-md-3">
                     <label class="form-label">Trạng thái đơn hàng</label>
-                    <select name="status" class="form-select">
+                    <select name="Status" class="form-select">
                         @foreach (var item in SelectListHelper.OrderStatus())
                         {
-                            <option value="@item.Value" selected="@(item.Value == ((int)Model.Status).ToString())">@item.Text</option>
+                            if (item.Value == ((int)Model.Status).ToString())
+                            {
+                                <option value="@item.Value" selected>@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
                         }
                     </select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Thời gian lập đơn hàng</label>
                     <div class="input-group">
-                        <input type="text" name="dateFrom" class="form-control date-picker"
+                        <input type="text" name="DateFrom" class="form-control date-picker-past"
                                value="@(Model.DateFrom.HasValue ? Model.DateFrom.Value.ToString("dd/MM/yyyy") : "")"
                                placeholder="Từ ngày..." />
                         <span class="input-group-text">-</span>
-                        <input type="text" name="dateTo" class="form-control date-picker"
+                        <input type="text" name="DateTo" class="form-control date-picker-past"
                                value="@(Model.DateTo.HasValue ? Model.DateTo.Value.ToString("dd/MM/yyyy") : "")"
                                placeholder="...đến ngày" />
                     </div>
@@ -49,10 +62,11 @@
                 <div class="col-md-5">
                     <label class="form-label">Tên khách hàng</label>
                     <div class="input-group">
-                        <input type="text" name="searchValue" class="form-control"
-                               value="@Model.SearchValue" placeholder="Tên khách hàng..." autofocus />
-                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
-                        <button class="btn btn-info d-flex align-items-center">
+                        <input type="text" name="SearchValue" class="form-control"
+                               value="@Model.SearchValue"
+                               placeholder="Tên khách hàng..." autofocus />
+                        <input type="hidden" name="PageSize" value="@Model.PageSize" />
+                        <button class="btn btn-info">
                             <i class="bi bi-search me-1"></i>
                         </button>
                     </div>

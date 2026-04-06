@@ -145,7 +145,7 @@
                     <!-- Điều khoản -->
                     <div class="mb-4">
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                            <input asp-for="AgreeTerms" class="form-check-input" id="agreeTerms" />
                             <label class="form-check-label" for="agreeTerms"
                                    style="font-size:.85rem;color:var(--text-muted);">
                                 Tôi đồng ý với
@@ -155,6 +155,10 @@
                                 của SV22T1020216
                             </label>
                         </div>
+                        <div id="agreeTermsMsg" class="text-validation" style="display:none;">
+                            Vui lòng đồng ý với Điều khoản sử dụng để tiếp tục
+                        </div>
+                        <span asp-validation-for="AgreeTerms" class="text-validation"></span>
                     </div>
 
                     <button type="submit" class="btn-shop-primary w-100 d-block text-center"
@@ -180,10 +184,20 @@
         // Kiểm tra điều khoản trước khi submit
         document.querySelector('form').addEventListener('submit', function(e) {
             const chk = document.getElementById('agreeTerms');
+            const msg = document.getElementById('agreeTermsMsg');
             if (!chk.checked) {
                 e.preventDefault();
                 chk.classList.add('is-invalid');
-                alert('Vui lòng đồng ý với Điều khoản sử dụng để tiếp tục');
+                msg.style.display = 'block';
+            } else {
+                msg.style.display = 'none';
+                chk.classList.remove('is-invalid');
+            }
+        });
+        document.getElementById('agreeTerms').addEventListener('change', function() {
+            if (this.checked) {
+                this.classList.remove('is-invalid');
+                document.getElementById('agreeTermsMsg').style.display = 'none';
             }
         });
     </script>

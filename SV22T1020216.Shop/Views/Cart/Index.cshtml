@@ -258,9 +258,9 @@ else
                                           style="display:inline;">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="productId" value="@item.ProductID" />
-                                        <button type="submit" class="btn-remove"
+                                        <button type="button" class="btn-remove"
                                                 title="Xóa sản phẩm này"
-                                                onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?')">
+                                                onclick="showRemoveConfirm(this)">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -282,13 +282,13 @@ else
                     <i class="bi bi-arrow-left"></i> Tiếp tục mua sắm
                 </a>
 
-                <form method="post" asp-action="ClearCart" asp-controller="Cart">
+                <form method="post" asp-action="ClearCart" asp-controller="Cart" id="clearCartForm">
                     @Html.AntiForgeryToken()
-                    <button type="submit"
+                    <button type="button"
                             style="display:inline-flex;align-items:center;gap:.4rem;font-size:.875rem;
                                    color:#dc3545;background:#fff5f5;border:1.5px solid #fecaca;
                                    border-radius:8px;padding:.45rem .9rem;cursor:pointer;transition:.15s;"
-                            onclick="return confirm('Xóa toàn bộ giỏ hàng?')"
+                            onclick="showClearConfirm()"
                             onmouseover="this.style.background='#dc3545';this.style.color='#fff'"
                             onmouseout="this.style.background='#fff5f5';this.style.color='#dc3545'">
                         <i class="bi bi-trash"></i> Xóa tất cả
@@ -348,6 +348,49 @@ else
 }
 
 @section Scripts {
+
+    <!-- Modal xác nhận xóa sản phẩm -->
+    <div class="modal fade" id="removeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 8px 32px rgba(0,0,0,.15);">
+                <div class="modal-body text-center p-4">
+                    <div style="font-size:2.5rem;color:#dc3545;margin-bottom:.75rem;">
+                        <i class="bi bi-trash-fill"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Xóa sản phẩm?</h6>
+                    <p class="text-muted small mb-4" id="removeModalMsg">Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light px-4"
+                                style="border-radius:8px;" data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" class="btn btn-danger px-4"
+                                style="border-radius:8px;" id="btnConfirmRemove">Xóa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa toàn bộ -->
+    <div class="modal fade" id="clearModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 8px 32px rgba(0,0,0,.15);">
+                <div class="modal-body text-center p-4">
+                    <div style="font-size:2.5rem;color:#dc3545;margin-bottom:.75rem;">
+                        <i class="bi bi-cart-x-fill"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Xóa toàn bộ giỏ hàng?</h6>
+                    <p class="text-muted small mb-4">Tất cả sản phẩm trong giỏ sẽ bị xóa. Thao tác này không thể hoàn tác.</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light px-4"
+                                style="border-radius:8px;" data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" class="btn btn-danger px-4"
+                                style="border-radius:8px;" id="btnConfirmClear">Xóa tất cả</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 <script>
     const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
 
@@ -368,6 +411,29 @@ else
         if (val > 999) val = 999;
         document.getElementById('qty-' + productId).value = val;
         updateQtyServer(productId, val);
+    }
+
+
+    // ── Modal xác nhận xóa sản phẩm ─────────────────────────────────────
+    function showRemoveConfirm(btn) {
+        const form = btn.closest('form');
+        const modal = new bootstrap.Modal(document.getElementById('removeModal'));
+        document.getElementById('btnConfirmRemove').onclick = function() {
+            form.submit();
+            modal.hide();
+        };
+        modal.show();
+    }
+
+    // ── Modal xác nhận xóa toàn bộ ──────────────────────────────────────
+    function showClearConfirm() {
+        const clearForm = document.getElementById('clearCartForm');
+        const modal = new bootstrap.Modal(document.getElementById('clearModal'));
+        document.getElementById('btnConfirmClear').onclick = function() {
+            clearForm.submit();
+            modal.hide();
+        };
+        modal.show();
     }
 
     // ── Gọi AJAX cập nhật server ─────────────────────────────────────

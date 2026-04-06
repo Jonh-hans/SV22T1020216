@@ -95,33 +95,38 @@ namespace SV22T1020216.BusinessLayer
 
         public static async Task<bool> AcceptOrderAsync(int orderID, int employeeID)
         {
-            var order = await GetDB().GetAsync(orderID);
-            if (order == null || order.Status != OrderStatusEnum.New) return false;
-            order.EmployeeID = employeeID;
-            order.AcceptTime = DateTime.Now;
-            order.Status     = OrderStatusEnum.Accepted;
-            return await GetDB().UpdateAsync(order);
+            // Atomic: chỉ UPDATE nếu Status hiện tại vẫn là New
+            // Tránh race condition khi 2 nhân viên cùng duyệt 1 đơn
+            return await GetDB().UpdateStatusAsync(
+                orderID,
+                newStatus:      OrderStatusEnum.Accepted,
+                expectedStatus: OrderStatusEnum.New,
+                employeeID:     employeeID,
+                acceptTime:     DateTime.Now);
         }
 
         public static async Task<bool> RejectOrderAsync(int orderID, int employeeID)
         {
-            var order = await GetDB().GetAsync(orderID);
-            if (order == null || order.Status != OrderStatusEnum.New) return false;
-            order.EmployeeID   = employeeID;
-            order.FinishedTime = DateTime.Now;
-            order.Status       = OrderStatusEnum.Rejected;
-            return await GetDB().UpdateAsync(order);
+            return await GetDB().UpdateStatusAsync(
+                orderID,
+                newStatus:      OrderStatusEnum.Rejected,
+                expectedStatus: OrderStatusEnum.New,
+                employeeID:     employeeID,
+                finishedTime:   DateTime.Now);
         }
 
         public static async Task<bool> CancelOrderAsync(int orderID)
         {
-            var order = await GetDB().GetAsync(orderID);
-            if (order == null) return false;
-            if (order.Status != OrderStatusEnum.New && order.Status != OrderStatusEnum.Accepted)
-                return false;
-            order.FinishedTime = DateTime.Now;
-            order.Status       = OrderStatusEnum.Cancelled;
-            return await GetDB().UpdateAsync(order);
+            // Thử cancel từ New trước, nếu không được thì thử từ Accepted
+            // Mỗi lần UpdateStatusAsync là 1 atomic UPDATE với WHERE Status = expected
+            var now = DateTime.Now;
+            if (await GetDB().UpdateStatusAsync(orderID,
+                    OrderStatusEnum.Cancelled, OrderStatusEnum.New,
+                    finishedTime: now))
+                return true;
+            return await GetDB().UpdateStatusAsync(orderID,
+                    OrderStatusEnum.Cancelled, OrderStatusEnum.Accepted,
+                    finishedTime: now);
         }
 
         /// <summary>
@@ -139,9 +144,12 @@ namespace SV22T1020216.BusinessLayer
             if (order.Status != OrderStatusEnum.New && order.Status != OrderStatusEnum.Accepted)
                 return (false, $"Không thể hủy đơn hàng đang ở trạng thái \"{order.Status.GetDescription()}\".");
 
-            order.FinishedTime = DateTime.Now;
-            order.Status       = OrderStatusEnum.Cancelled;
-            bool ok = await GetDB().UpdateAsync(order);
+            // Atomic cancel - kiểm tra status tại thời điểm UPDATE
+            var now2 = DateTime.Now;
+            bool ok = await GetDB().UpdateStatusAsync(order.OrderID,
+                          OrderStatusEnum.Cancelled, OrderStatusEnum.New, finishedTime: now2)
+                      || await GetDB().UpdateStatusAsync(order.OrderID,
+                          OrderStatusEnum.Cancelled, OrderStatusEnum.Accepted, finishedTime: now2);
             return ok
                 ? (true, "Đơn hàng đã được hủy thành công.")
                 : (false, "Hủy đơn thất bại. Vui lòng thử lại.");
@@ -149,21 +157,21 @@ namespace SV22T1020216.BusinessLayer
 
         public static async Task<bool> ShipOrderAsync(int orderID, int shipperID)
         {
-            var order = await GetDB().GetAsync(orderID);
-            if (order == null || order.Status != OrderStatusEnum.Accepted) return false;
-            order.ShipperID   = shipperID;
-            order.ShippedTime = DateTime.Now;
-            order.Status      = OrderStatusEnum.Shipping;
-            return await GetDB().UpdateAsync(order);
+            return await GetDB().UpdateStatusAsync(
+                orderID,
+                newStatus:      OrderStatusEnum.Shipping,
+                expectedStatus: OrderStatusEnum.Accepted,
+                shipperID:      shipperID,
+                shippedTime:    DateTime.Now);
         }
 
         public static async Task<bool> CompleteOrderAsync(int orderID)
         {
-            var order = await GetDB().GetAsync(orderID);
-            if (order == null || order.Status != OrderStatusEnum.Shipping) return false;
-            order.FinishedTime = DateTime.Now;
-            order.Status       = OrderStatusEnum.Completed;
-            return await GetDB().UpdateAsync(order);
+            return await GetDB().UpdateStatusAsync(
+                orderID,
+                newStatus:      OrderStatusEnum.Completed,
+                expectedStatus: OrderStatusEnum.Shipping,
+                finishedTime:   DateTime.Now);
         }
 
         // =====================================================================

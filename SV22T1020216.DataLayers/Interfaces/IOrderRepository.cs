@@ -1,4 +1,4 @@
-﻿using SV22T1020216.Models.Common;
+using SV22T1020216.Models.Common;
 using SV22T1020216.Models.Sales;
 
 namespace SV22T1020216.DataLayers.Interfaces
@@ -32,6 +32,11 @@ namespace SV22T1020216.DataLayers.Interfaces
         /// <param name="data"></param>
         /// <returns></returns>
         Task<bool> UpdateAsync(Order data);
+        Task<bool> UpdateStatusAsync(int orderID,
+            OrderStatusEnum newStatus, OrderStatusEnum expectedStatus,
+            int? employeeID = null, int? shipperID = null,
+            DateTime? acceptTime = null, DateTime? shippedTime = null,
+            DateTime? finishedTime = null);
         /// <summary>
         /// Xóa đơn hàng
         /// </summary>

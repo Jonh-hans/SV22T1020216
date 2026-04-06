@@ -1,6 +1,10 @@
 @model IEnumerable<SV22T1020216.Models.Catalog.ProductPhoto>
 @{
-    int productId = ViewBag.ProductID ?? (Model.FirstOrDefault()?.ProductID ?? 0);
+    // Ưu tiên ViewData["ProductID"] được set từ Edit.cshtml
+    int productId = (int)(ViewData["ProductID"]
+                    ?? ViewBag.ProductID
+                    ?? Model.FirstOrDefault()?.ProductID
+                    ?? 0);
 }
 
 <div class="card card-info card-outline mt-3" id="photos">
@@ -15,17 +19,17 @@
     <div class="card-body p-1">
         @if (!Model.Any())
         {
-            <p class="text-center text-muted p-3 mb-0">Chưa có ảnh nào</p>
+            <p class="text-center text-muted p-3 mb-0">Chưa có ảnh nào trong thư viện</p>
         }
         else
         {
             <table class="table table-bordered table-hover mb-0 align-middle">
                 <thead class="table-secondary">
                     <tr>
-                        <th style="width:100px;">Ảnh</th>
+                        <th style="width:90px;" class="text-center">Ảnh</th>
                         <th>Mô tả</th>
                         <th class="text-center" style="width:80px;">Thứ tự</th>
-                        <th class="text-center" style="width:100px;">Ẩn/Hiện</th>
+                        <th class="text-center" style="width:90px;">Hiển thị</th>
                         <th class="text-center" style="width:100px;">Thao tác</th>
                     </tr>
                 </thead>
@@ -35,7 +39,7 @@
                         <tr>
                             <td class="text-center">
                                 <img src="~/images/products/@item.Photo"
-                                     class="img-thumbnail" style="width:80px;height:60px;object-fit:cover;" />
+                                     style="width:72px;height:54px;object-fit:cover;border-radius:4px;" />
                             </td>
                             <td>@item.Description</td>
                             <td class="text-center">@item.DisplayOrder</td>
@@ -50,13 +54,18 @@
                                 }
                             </td>
                             <td class="text-center text-nowrap">
-                                <a href="~/Product/EditPhoto/@productId?photoId=@item.PhotoID" class="btn btn-sm btn-primary" title="Cập nhật">
+                                <a href="~/Product/EditPhoto/@productId?photoId=@item.PhotoID"
+                                   class="btn btn-sm btn-primary" title="Cập nhật">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="~/Product/DeletePhoto/@productId?photoId=@item.PhotoID" class="btn btn-sm btn-danger" title="Xóa"
-                                   onclick="return confirm('Bạn có chắc muốn xóa ảnh này không?')">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+                                <form method="post" action="~/Product/DeletePhoto" class="d-inline"
+                                      onsubmit="return confirm('Xóa ảnh này?')">
+                                    <input type="hidden" name="id"      value="@productId" />
+                                    <input type="hidden" name="photoId" value="@item.PhotoID" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     }

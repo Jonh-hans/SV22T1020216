@@ -11,6 +11,9 @@ namespace SV22T1020216.DataLayers.SQLServer
 
         public async Task<UserAccount?> Authorize(string userName, string password)
         {
+            // Hash mật khẩu plain-text trước khi so sánh với DB
+            var hashedPassword = PasswordHelper.Hash(password);
+
             using var conn = OpenConnection();
             return await conn.QueryFirstOrDefaultAsync<UserAccount>(
                 @"SELECT EmployeeID AS UserId,
@@ -20,16 +23,19 @@ namespace SV22T1020216.DataLayers.SQLServer
                          ISNULL(Photo,'') AS Photo,
                          ISNULL(RoleNames,'') AS RoleNames
                   FROM   Employees
-                  WHERE  Email=@userName AND Password=@password AND IsWorking=1",
-                new { userName, password });
+                  WHERE  Email=@userName AND Password=@hashedPassword AND IsWorking=1",
+                new { userName, hashedPassword });
         }
 
-        public async Task<bool> ChangePassword(string userName, string password)
+        public async Task<bool> ChangePassword(string userName, string newPassword)
         {
+            // Hash mật khẩu mới trước khi lưu
+            var hashedPassword = PasswordHelper.Hash(newPassword);
+
             using var conn = OpenConnection();
             return await conn.ExecuteAsync(
-                "UPDATE Employees SET Password=@password WHERE Email=@userName",
-                new { userName, password }) > 0;
+                "UPDATE Employees SET Password=@hashedPassword WHERE Email=@userName",
+                new { hashedPassword, userName }) > 0;
         }
     }
 
@@ -40,6 +46,8 @@ namespace SV22T1020216.DataLayers.SQLServer
 
         public async Task<UserAccount?> Authorize(string userName, string password)
         {
+            var hashedPassword = PasswordHelper.Hash(password);
+
             using var conn = OpenConnection();
             return await conn.QueryFirstOrDefaultAsync<UserAccount>(
                 @"SELECT CustomerID   AS UserId,
@@ -49,16 +57,18 @@ namespace SV22T1020216.DataLayers.SQLServer
                          '' AS Photo,
                          '' AS RoleNames
                   FROM   Customers
-                  WHERE  Email=@userName AND Password=@password AND IsLocked=0",
-                new { userName, password });
+                  WHERE  Email=@userName AND Password=@hashedPassword AND IsLocked=0",
+                new { userName, hashedPassword });
         }
 
-        public async Task<bool> ChangePassword(string userName, string password)
+        public async Task<bool> ChangePassword(string userName, string newPassword)
         {
+            var hashedPassword = PasswordHelper.Hash(newPassword);
+
             using var conn = OpenConnection();
             return await conn.ExecuteAsync(
-                "UPDATE Customers SET Password=@password WHERE Email=@userName",
-                new { userName, password }) > 0;
+                "UPDATE Customers SET Password=@hashedPassword WHERE Email=@userName",
+                new { hashedPassword, userName }) > 0;
         }
     }
 }

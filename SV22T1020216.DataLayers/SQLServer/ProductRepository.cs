@@ -10,29 +10,30 @@ namespace SV22T1020216.DataLayers.SQLServer
         public ProductRepository(string connectionString) : base(connectionString) { }
 
         // =====================================================================
-        // DANH SÁCH SẢN PHẨM — OFFSET/FETCH nhanh hơn ROW_NUMBER lồng 2 tầng
+        // DANH SÁCH SẢN PHẨM — Admin thấy CẢ sản phẩm ngừng bán
         // =====================================================================
 
         public async Task<PagedResult<Product>> ListAsync(ProductSearchInput input)
         {
             using var conn = OpenConnection();
             var sql = @"
-                SELECT  ProductID, ProductName, ProductDescription,
-                        SupplierID, CategoryID, Unit, Price, Photo, IsSelling
-                FROM    Products
-                WHERE   IsSelling = 1
-                    AND (@SearchValue = N'' OR ProductName LIKE @SearchValue)
-                    AND (@CategoryID  = 0   OR CategoryID  = @CategoryID)
-                    AND (@SupplierID  = 0   OR SupplierID  = @SupplierID)
-                    AND (@MinPrice    = 0   OR Price       >= @MinPrice)
-                    AND (@MaxPrice    = 0   OR Price       <= @MaxPrice)
-                ORDER BY ProductName
-                OFFSET  @Offset ROWS
-                FETCH NEXT @PageSize ROWS ONLY;
+                SELECT * FROM (
+                    SELECT  ROW_NUMBER() OVER(ORDER BY ProductName) AS RowNumber,
+                            ProductID, ProductName, ProductDescription,
+                            SupplierID, CategoryID, Unit, Price, Photo, IsSelling
+                    FROM    Products
+                    WHERE   (@SearchValue = N'' OR ProductName LIKE @SearchValue)
+                        AND (@CategoryID  = 0   OR CategoryID  = @CategoryID)
+                        AND (@SupplierID  = 0   OR SupplierID  = @SupplierID)
+                        AND (@MinPrice    = 0   OR Price       >= @MinPrice)
+                        AND (@MaxPrice    = 0   OR Price       <= @MaxPrice)
+                ) AS t
+                WHERE  (@PageSize = 0)
+                    OR (RowNumber BETWEEN (@Page-1)*@PageSize+1 AND @Page*@PageSize)
+                ORDER BY RowNumber;
 
                 SELECT COUNT(*) FROM Products
-                WHERE  IsSelling = 1
-                   AND (@SearchValue = N'' OR ProductName LIKE @SearchValue)
+                WHERE  (@SearchValue = N'' OR ProductName LIKE @SearchValue)
                    AND (@CategoryID  = 0   OR CategoryID  = @CategoryID)
                    AND (@SupplierID  = 0   OR SupplierID  = @SupplierID)
                    AND (@MinPrice    = 0   OR Price       >= @MinPrice)
@@ -40,7 +41,6 @@ namespace SV22T1020216.DataLayers.SQLServer
 
             var p = new
             {
-                Offset      = (input.Page - 1) * input.PageSize,
                 input.Page,
                 input.PageSize,
                 SearchValue = string.IsNullOrEmpty(input.SearchValue)
@@ -61,19 +61,19 @@ namespace SV22T1020216.DataLayers.SQLServer
         }
 
         // =====================================================================
-        // LẤY 1 SẢN PHẨM
+        // LẤY 1 SẢN PHẨM — Admin thấy cả sản phẩm ngừng bán
         // =====================================================================
 
         public async Task<Product?> GetAsync(int productID)
         {
             using var conn = OpenConnection();
             return await conn.QueryFirstOrDefaultAsync<Product>(
-                "SELECT * FROM Products WHERE ProductID = @productID AND IsSelling = 1",
+                "SELECT * FROM Products WHERE ProductID = @productID",
                 new { productID });
         }
 
         // =====================================================================
-        // CHI TIẾT SẢN PHẨM — 1 round-trip, 4 SELECT cùng lúc
+        // CHI TIẾT SẢN PHẨM (dùng cho Shop)
         // =====================================================================
 
         public async Task<ProductDetail?> GetDetailAsync(int productID)
@@ -119,7 +119,7 @@ namespace SV22T1020216.DataLayers.SQLServer
         }
 
         // =====================================================================
-        // WRITE (dùng cho Admin)
+        // WRITE
         // =====================================================================
 
         public async Task<int> AddAsync(Product data)
@@ -158,6 +158,16 @@ namespace SV22T1020216.DataLayers.SQLServer
             return await conn.ExecuteScalarAsync<int>(
                 "SELECT COUNT(*) FROM OrderDetails WHERE ProductID=@productID",
                 new { productID }) > 0;
+        }
+
+
+        public async Task<bool> IsDuplicateNameAsync(string productName, int productID = 0)
+        {
+            using var conn = OpenConnection();
+            return await conn.ExecuteScalarAsync<int>(
+                @"SELECT COUNT(*) FROM Products
+                  WHERE ProductName = @productName AND ProductID <> @productID",
+                new { productName, productID }) > 0;
         }
 
         // =====================================================================

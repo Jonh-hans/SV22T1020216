@@ -6,40 +6,55 @@
     bool canShip     = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Accepted;
     bool canFinish   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Shipping;
     bool canReject   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New;
-    bool canCancel   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Accepted;
-    bool canDelete   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Rejected;
+    bool canCancel   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New
+                    || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Accepted;
+    bool canDelete   = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New
+                    || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled
+                    || Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.Rejected;
     bool canEditCart = Model.Status == SV22T1020216.Models.Sales.OrderStatusEnum.New;
+    bool hasActions  = canAccept || canShip || canFinish || canReject || canCancel;
 }
 
 @section PageToolBar {
-    <div class="btn-group">
-        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
-            <i class="bi bi-gear me-1"></i> Xử lý đơn hàng
-        </button>
-        <ul class="dropdown-menu">
-            @if (canAccept)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Accept/@Model.OrderID">Duyệt đơn hàng</a></li>
-            }
-            @if (canShip)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Shipping/@Model.OrderID">Chuyển giao hàng</a></li>
-            }
-            @if (canFinish)
-            {
-                <li><a class="dropdown-item open-modal" href="~/Order/Finish/@Model.OrderID">Hoàn tất đơn hàng</a></li>
-            }
-            @if (canAccept || canShip || canFinish) { <li><hr class="dropdown-divider"></li> }
-            @if (canReject)
-            {
-                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@Model.OrderID">Từ chối đơn hàng</a></li>
-            }
-            @if (canCancel)
-            {
-                <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@Model.OrderID">Hủy đơn hàng</a></li>
-            }
-        </ul>
-    </div>
+    @if (hasActions)
+    {
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-gear me-1"></i> Xử lý đơn hàng
+            </button>
+            <ul class="dropdown-menu">
+                @if (canAccept)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Accept/@Model.OrderID">
+                        <i class="bi bi-check-circle me-2 text-info"></i>Duyệt đơn hàng</a></li>
+                }
+                @if (canShip)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Shipping/@Model.OrderID">
+                        <i class="bi bi-truck me-2 text-primary"></i>Chuyển giao hàng</a></li>
+                }
+                @if (canFinish)
+                {
+                    <li><a class="dropdown-item open-modal" href="~/Order/Finish/@Model.OrderID">
+                        <i class="bi bi-check-circle-fill me-2 text-success"></i>Hoàn tất đơn hàng</a></li>
+                }
+                @if ((canAccept || canShip || canFinish) && (canReject || canCancel))
+                {
+                    <li><hr class="dropdown-divider"></li>
+                }
+                @if (canReject)
+                {
+                    <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@Model.OrderID">
+                        <i class="bi bi-x-circle me-2"></i>Từ chối đơn hàng</a></li>
+                }
+                @if (canCancel)
+                {
+                    <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@Model.OrderID">
+                        <i class="bi bi-x-circle me-2"></i>Hủy đơn hàng</a></li>
+                }
+            </ul>
+        </div>
+    }
 
     @if (canDelete)
     {
@@ -52,15 +67,31 @@
     </a>
 }
 
+@* Thông báo sau khi xử lý *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 @{
     var (alertClass, alertIcon, statusText) = Model.Status switch
     {
-        SV22T1020216.Models.Sales.OrderStatusEnum.New       => ("alert-warning",  "bi-clock",              "Đang chờ duyệt"),
-        SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => ("alert-info",     "bi-check-circle",       "Đã duyệt"),
-        SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => ("alert-primary",  "bi-truck",              "Đang giao hàng"),
-        SV22T1020216.Models.Sales.OrderStatusEnum.Completed => ("alert-success",  "bi-check-circle-fill",  "Hoàn tất"),
-        SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => ("alert-secondary","bi-x-circle",           "Đã hủy"),
-        SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => ("alert-danger",   "bi-x-circle-fill",      "Bị từ chối"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.New       => ("alert-warning",   "bi-clock",             "Đang chờ duyệt"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => ("alert-info",      "bi-check-circle",      "Đã duyệt"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => ("alert-primary",   "bi-truck",             "Đang giao hàng"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.Completed => ("alert-success",   "bi-check-circle-fill", "Hoàn tất"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => ("alert-secondary", "bi-x-circle",          "Đã hủy"),
+        SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => ("alert-danger",    "bi-x-circle-fill",     "Bị từ chối"),
         _ => ("alert-secondary", "bi-question-circle", "Không xác định")
     };
 }
@@ -71,17 +102,14 @@
         <strong>Trạng thái đơn hàng:</strong> @statusText
         @if (Model.FinishedTime.HasValue)
         {
-            <span> lúc <b>@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</b></span>
+            <span> — <b>@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</b></span>
         }
     </div>
 </div>
 
-<!-- THÔNG TIN ĐƠN HÀNG -->
 <div class="card card-primary card-outline mb-3">
     <div class="card-header">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-receipt me-2"></i> Thông tin đơn hàng
-        </h5>
+        <h5 class="card-title mb-0"><i class="bi bi-receipt me-2"></i>Thông tin đơn hàng</h5>
     </div>
     <div class="card-body ps-4 pe-4">
         <div class="row mb-2">
@@ -99,12 +127,9 @@
     </div>
 </div>
 
-<!-- THÔNG TIN KHÁCH HÀNG -->
 <div class="card card-info card-outline mb-3">
     <div class="card-header">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-person me-2"></i> Thông tin khách hàng
-        </h5>
+        <h5 class="card-title mb-0"><i class="bi bi-person me-2"></i>Thông tin khách hàng</h5>
     </div>
     <div class="card-body ps-4 pe-4">
         <div class="row mb-2">
@@ -124,12 +149,9 @@
     </div>
 </div>
 
-<!-- THÔNG TIN GIAO HÀNG -->
 <div class="card card-success card-outline mb-3">
     <div class="card-header">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-truck me-2"></i> Thông tin giao hàng
-        </h5>
+        <h5 class="card-title mb-0"><i class="bi bi-truck me-2"></i>Thông tin giao hàng</h5>
     </div>
     <div class="card-body ps-4 pe-4">
         <div class="row mb-2">
@@ -149,23 +171,20 @@
     </div>
 </div>
 
-<!-- DANH SÁCH MẶT HÀNG -->
 <div class="card card-secondary card-outline">
     <div class="card-header">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-box-seam me-2"></i> Danh sách mặt hàng
-        </h5>
+        <h5 class="card-title mb-0"><i class="bi bi-box-seam me-2"></i>Danh sách mặt hàng</h5>
     </div>
-    <div class="card-body table-responsive">
-        <table class="table table-bordered table-hover align-middle">
+    <div class="card-body table-responsive p-1">
+        <table class="table table-bordered table-hover align-middle mb-0">
             <thead class="table-secondary text-center">
                 <tr>
                     <th>STT</th>
-                    <th>Tên hàng</th>
+                    <th class="text-start">Tên hàng</th>
                     <th>ĐVT</th>
                     <th>Số lượng</th>
-                    <th>Giá</th>
-                    <th>Thành tiền</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-end">Thành tiền</th>
                     @if (canEditCart)
                     {
                         <th style="width:90px;"></th>
@@ -176,7 +195,7 @@
                 @if (!details.Any())
                 {
                     <tr>
-                        <td colspan="@(canEditCart ? 7 : 6)" class="text-center text-muted">Chưa có mặt hàng nào</td>
+                        <td colspan="@(canEditCart ? 7 : 6)" class="text-center text-muted py-3">Chưa có mặt hàng nào</td>
                     </tr>
                 }
                 @{ int stt = 0; }
@@ -194,14 +213,18 @@
                         {
                             <td class="text-center text-nowrap">
                                 <a href="~/Order/EditDetailItem/@Model.OrderID?productId=@item.ProductID"
-                                   class="btn btn-sm btn-primary open-modal">
+                                   class="btn btn-sm btn-primary open-modal" title="Sửa">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="~/Order/DeleteDetailItem/@Model.OrderID?productId=@item.ProductID"
-                                   class="btn btn-sm btn-danger"
-                                   onclick="return confirm('Xóa mặt hàng này khỏi đơn hàng?')">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+                                @* Xóa dòng chi tiết - dùng POST form thay vì GET link *@
+                                <form method="post" action="~/Order/DeleteDetailItem" class="d-inline"
+                                      onsubmit="return confirm('Xóa mặt hàng này khỏi đơn hàng?')">
+                                    <input type="hidden" name="id"        value="@Model.OrderID" />
+                                    <input type="hidden" name="productId" value="@item.ProductID" />
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         }
                     </tr>
@@ -209,8 +232,8 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="@(canEditCart ? 5 : 5)" class="text-end">Tổng cộng</th>
-                    <th class="text-end">@details.Sum(d => d.TotalPrice).ToString("N0")</th>
+                    <th colspan="5" class="text-end">Tổng cộng</th>
+                    <th class="text-end text-danger">@details.Sum(d => d.TotalPrice).ToString("N0") ₫</th>
                     @if (canEditCart) { <th></th> }
                 </tr>
             </tfoot>
@@ -220,12 +243,7 @@
 
 @section Styles {
     <style>
-        .card-body .row {
-            border-bottom: 1px dotted #ddd;
-            padding: 6px 0;
-        }
-        .card-body .row:last-child {
-            border-bottom: none;
-        }
+        .card-body .row { border-bottom: 1px dotted #ddd; padding: 6px 0; }
+        .card-body .row:last-child { border-bottom: none; }
     </style>
 }

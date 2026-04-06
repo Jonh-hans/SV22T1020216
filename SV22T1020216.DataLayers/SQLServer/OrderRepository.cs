@@ -238,12 +238,63 @@ namespace SV22T1020216.DataLayers.SQLServer
                   WHERE OrderID=@OrderID", data) > 0;
         }
 
-        public async Task<bool> DeleteAsync(int orderID)
+        /// <summary>
+        /// Chuyển trạng thái đơn hàng theo kiểu atomic:
+        /// UPDATE chỉ thành công khi Status hiện tại = expectedStatus.
+        /// Tránh race condition khi nhiều nhân viên cùng xử lý 1 đơn hàng.
+        /// Trả về false nếu đơn đã bị thay đổi trạng thái bởi người khác.
+        /// </summary>
+        public async Task<bool> UpdateStatusAsync(int orderID,
+            OrderStatusEnum newStatus,
+            OrderStatusEnum expectedStatus,
+            int? employeeID   = null,
+            int? shipperID    = null,
+            DateTime? acceptTime   = null,
+            DateTime? shippedTime  = null,
+            DateTime? finishedTime = null)
         {
             using var conn = OpenConnection();
-            await conn.ExecuteAsync("DELETE FROM OrderDetails WHERE OrderID=@orderID", new { orderID });
-            return await conn.ExecuteAsync(
-                "DELETE FROM Orders WHERE OrderID=@orderID", new { orderID }) > 0;
+            var affected = await conn.ExecuteAsync(@"
+                UPDATE Orders
+                SET    Status       = @newStatus,
+                       EmployeeID   = COALESCE(@employeeID,   EmployeeID),
+                       ShipperID    = COALESCE(@shipperID,    ShipperID),
+                       AcceptTime   = COALESCE(@acceptTime,   AcceptTime),
+                       ShippedTime  = COALESCE(@shippedTime,  ShippedTime),
+                       FinishedTime = COALESCE(@finishedTime, FinishedTime)
+                WHERE  OrderID = @orderID
+                  AND  Status  = @expectedStatus",
+                new { orderID, newStatus = (int)newStatus,
+                      expectedStatus = (int)expectedStatus,
+                      employeeID, shipperID,
+                      acceptTime, shippedTime, finishedTime });
+
+            return affected > 0;
+        }
+
+        public async Task<bool> DeleteAsync(int orderID)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            await conn.OpenAsync();
+            using var tx = conn.BeginTransaction();
+            try
+            {
+                await conn.ExecuteAsync(
+                    "DELETE FROM OrderDetails WHERE OrderID=@orderID",
+                    new { orderID }, tx);
+                int affected = await conn.ExecuteAsync(
+                    @"DELETE FROM Orders
+                      WHERE OrderID = @orderID
+                        AND Status IN (-2, -1, 1)",
+                    new { orderID }, tx);
+                tx.Commit();
+                return affected > 0;
+            }
+            catch
+            {
+                try { tx.Rollback(); } catch { }
+                throw;
+            }
         }
 
         // =====================================================================
