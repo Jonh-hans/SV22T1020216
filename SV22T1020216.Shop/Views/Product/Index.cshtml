@@ -1,0 +1,752 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery AntiForgery
+@{
+    var csrfToken = AntiForgery.GetAndStoreTokens(Context).RequestToken;
+}
+@model SV22T1020216.Shop.Models.ProductListViewModel
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var input = Model.SearchInput;
+}
+
+@section Styles {
+<style>
+/* ── PRODUCT LIST PAGE ───────────────────────────────── */
+
+/* Sidebar filter */
+.filter-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    position: sticky;
+    top: 90px; /* dưới navbar sticky */
+}
+.filter-card-header {
+    background: var(--navy);
+    color: #fff;
+    padding: .85rem 1.25rem;
+    font-weight: 600;
+    font-size: .92rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.filter-section {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+.filter-section:last-child { border-bottom: none; }
+.filter-section h6 {
+    font-size: .82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-muted);
+    margin-bottom: .75rem;
+}
+.filter-category-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .38rem .5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s;
+    font-size: .88rem;
+    color: var(--text);
+    text-decoration: none;
+}
+.filter-category-item:hover { background: rgba(233,69,96,.07); color: var(--primary); }
+.filter-category-item.active {
+    background: rgba(233,69,96,.1);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Price range input */
+.price-input-group { display: flex; gap: .5rem; align-items: center; }
+.price-input-group input {
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: .4rem .6rem;
+    font-size: .85rem;
+    width: 0;
+    flex: 1;
+    min-width: 0;
+}
+.price-input-group input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(233,69,96,.12);
+}
+.price-sep { color: var(--text-muted); font-size: .9rem; flex-shrink: 0; }
+
+/* Toolbar */
+.product-toolbar {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: .75rem 1.1rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+.product-count { font-size: .875rem; color: var(--text-muted); }
+.product-count strong { color: var(--text); font-weight: 600; }
+.view-toggle .btn {
+    padding: .3rem .55rem;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    border-radius: 6px;
+    font-size: .9rem;
+    transition: all .15s;
+}
+.view-toggle .btn.active,
+.view-toggle .btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* Search bar */
+.shop-inline-search { max-width: 280px; }
+.shop-inline-search input {
+    border: 1.5px solid var(--border);
+    border-radius: 7px 0 0 7px;
+    padding: .38rem .8rem;
+    font-size: .88rem;
+}
+.shop-inline-search input:focus {
+    border-color: var(--primary);
+    box-shadow: none;
+    outline: none;
+}
+.shop-inline-search .btn {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    border-radius: 0 7px 7px 0;
+    padding: .38rem .75rem;
+}
+
+/* ── PRODUCT CARD (GRID MODE) ── */
+.product-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+.product-card-img-wrap {
+    position: relative;
+    overflow: hidden;
+    background: #f8f8f8;
+    aspect-ratio: 4/3;
+}
+.product-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+.product-card:hover .product-card-img-wrap img { transform: scale(1.06); }
+
+.product-badge {
+    position: absolute;
+    top: .6rem; left: .6rem;
+    background: var(--primary);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .18rem .5rem;
+    border-radius: 4px;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.product-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(26,26,46,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    opacity: 0;
+    transition: opacity .2s;
+}
+.product-card:hover .product-card-overlay { opacity: 1; }
+.overlay-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    text-decoration: none;
+}
+.overlay-btn:hover { background: var(--primary); color: #fff; }
+
+.product-card-body {
+    padding: .9rem 1rem 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.product-name {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: .4rem;
+    text-decoration: none;
+}
+.product-name:hover { color: var(--primary); }
+.product-unit { font-size: .78rem; color: var(--text-muted); margin-bottom: .5rem; }
+.product-price {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: auto;
+    margin-bottom: .7rem;
+}
+.btn-add-cart {
+    width: 100%;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: .5rem;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    text-decoration: none;
+}
+.btn-add-cart:hover { background: var(--primary); color: #fff; }
+
+/* ── LIST MODE ── */
+.product-list-item {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 1.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+    text-decoration: none;
+    color: inherit;
+}
+.product-list-item:hover { box-shadow: var(--shadow); }
+.product-list-img {
+    width: 140px;
+    min-width: 140px;
+    height: 110px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #f5f5f5;
+}
+.product-list-body { flex: 1; display: flex; flex-direction: column; }
+.product-list-name {
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--text);
+    margin-bottom: .3rem;
+    text-decoration: none;
+}
+.product-list-name:hover { color: var(--primary); }
+.product-list-desc {
+    font-size: .84rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: auto;
+}
+.product-list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: .75rem;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* ── PAGINATION ── */
+.shop-pagination { display: flex; justify-content: center; gap: .3rem; margin-top: 2rem; flex-wrap: wrap; }
+.shop-pagination a, .shop-pagination span {
+    min-width: 38px; height: 38px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .875rem;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    text-decoration: none;
+    transition: all .15s;
+    padding: 0 .5rem;
+}
+.shop-pagination a:hover { border-color: var(--primary); color: var(--primary); }
+.shop-pagination .active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.shop-pagination .disabled { color: var(--text-muted); pointer-events: none; }
+
+/* empty state */
+.empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-muted);
+}
+.empty-state i { font-size: 3.5rem; margin-bottom: 1rem; opacity: .35; }
+.empty-state h5 { color: var(--text); font-weight: 600; }
+</style>
+}
+
+<div class="row g-4">
+
+    <!-- ================================================================
+         SIDEBAR BỘ LỌC
+    ================================================================ -->
+    <div class="col-lg-3 col-md-4">
+        <div class="filter-card">
+            <div class="filter-card-header">
+                <i class="bi bi-funnel-fill"></i> Bộ lọc tìm kiếm
+            </div>
+
+            <form id="filterForm" method="get" asp-action="Index" asp-controller="Product">
+                <input type="hidden" name="page" value="1" />
+                <input type="hidden" name="viewMode" value="@Model.ViewMode" />
+
+                <!-- Loại hàng -->
+                <div class="filter-section">
+                    <h6>Danh mục</h6>
+                    <a href="#"
+                       class="filter-category-item @(input.CategoryID == 0 ? "active" : "")"
+                       data-filter="categoryId=0&page=1">
+                        <span>Tất cả danh mục</span>
+                        <i class="bi bi-grid-3x3-gap-fill opacity-50" style="font-size:.75rem;"></i>
+                    </a>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <a href="#"
+                           class="filter-category-item @(input.CategoryID == cat.CategoryID ? "active" : "")"
+                           data-filter="categoryId=@cat.CategoryID&page=1">
+                            <span>@cat.CategoryName</span>
+                        </a>
+                    }
+                </div>
+
+                <!-- Khoảng giá -->
+                <div class="filter-section">
+                    <h6>Khoảng giá</h6>
+
+                    <!-- Preset price ranges -->
+                    @{
+                        var ranges = new[]
+                        {
+                            (Label: "Tất cả mức giá",  Min: 0m,       Max: 0m),
+                            (Label: "Dưới 100.000",     Min: 0m,       Max: 100000m),
+                            (Label: "100.000 – 500.000",Min: 100000m,  Max: 500000m),
+                            (Label: "500.000 – 2tr",    Min: 500000m,  Max: 2000000m),
+                            (Label: "2tr – 10tr",       Min: 2000000m, Max: 10000000m),
+                            (Label: "Trên 10tr",        Min: 10000000m,Max: 0m),
+                        };
+                    }
+                    @foreach (var r in ranges)
+                    {
+                        bool isActive = (input.MinPrice == r.Min && input.MaxPrice == r.Max);
+                        <a href="#"
+                           class="filter-category-item @(isActive ? "active" : "")"
+                           data-filter="minPrice=@r.Min&maxPrice=@r.Max&page=1">
+                            @r.Label
+                        </a>
+                    }
+
+                    <!-- Nhập tay -->
+                    <div class="mt-2 price-input-group">
+                        <input type="number" name="minPrice" placeholder="Từ"
+                               value="@(input.MinPrice > 0 ? input.MinPrice : null)"
+                               min="0" step="10000" />
+                        <span class="price-sep">—</span>
+                        <input type="number" name="maxPrice" placeholder="Đến"
+                               value="@(input.MaxPrice > 0 ? input.MaxPrice : null)"
+                               min="0" step="10000" />
+                    </div>
+                    <input type="hidden" name="categoryId"  value="@input.CategoryID" id="hidCategoryId" />
+                    <input type="hidden" name="searchValue" value="@input.SearchValue" />
+                    <button type="button" id="btnApplyPrice"
+                            style="margin-top:.6rem;width:100%;background:var(--primary);
+                                   color:#fff;border:none;border-radius:7px;padding:.42rem;
+                                   font-size:.85rem;font-weight:600;cursor:pointer;">
+                        Áp dụng
+                    </button>
+                </div>
+
+                <!-- Xoá bộ lọc -->
+                @if (input.CategoryID != 0 || input.MinPrice > 0 || input.MaxPrice > 0 || !string.IsNullOrEmpty(input.SearchValue))
+                {
+                    <div class="filter-section" style="padding-top:.75rem;padding-bottom:.75rem;">
+                        <a href="#" id="btnClearFilter"
+                           style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;
+                                  color:#dc3545;font-weight:500;text-decoration:none;">
+                            <i class="bi bi-x-circle"></i> Xoá toàn bộ bộ lọc
+                        </a>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         KHU VỰC SẢN PHẨM
+    ================================================================ -->
+    <div class="col-lg-9 col-md-8">
+
+        <!-- Toolbar -->
+        <div class="product-toolbar">
+            <!-- Số lượng kết quả -->
+            <span class="product-count" id="productCount">
+                @if (!string.IsNullOrEmpty(input.SearchValue))
+                {
+                    <span>Kết quả cho "<strong>@input.SearchValue</strong>": </span>
+                }
+                <strong>@Model.TotalCount</strong> sản phẩm
+                @if (input.CategoryID != 0 && Model.Categories.Any())
+                {
+                    var catName = Model.Categories.FirstOrDefault(c => c.CategoryID == input.CategoryID)?.CategoryName;
+                    if (catName != null) { <span> trong "<strong>@catName</strong>"</span> }
+                }
+            </span>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Tìm kiếm inline -->
+                <div class="input-group shop-inline-search">
+                    <input type="text" class="form-control" placeholder="Tìm sản phẩm..."
+                           value="@input.SearchValue" id="inlineSearch" />
+                    <button class="btn" type="button" onclick="doSearch()">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+
+                <!-- Toggle Grid/List -->
+                <div class="view-toggle d-flex gap-1">
+                    <button class="btn @(Model.ViewMode == "grid" ? "active" : "")"
+                            title="Dạng lưới"
+                            onclick="setViewMode('grid')" type="button">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </button>
+                    <button class="btn @(Model.ViewMode == "list" ? "active" : "")"
+                            title="Dạng danh sách"
+                            onclick="setViewMode('list')" type="button">
+                        <i class="bi bi-list-ul"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spinner hiện khi AJAX đang chạy -->
+        <div id="loadingSpinner" style="display:none;text-align:center;padding:3rem 0;">
+            <div style="width:36px;height:36px;border:3px solid var(--border);
+                        border-top-color:var(--primary);border-radius:50%;
+                        animation:shopSpin .7s linear infinite;display:inline-block;"></div>
+            <p style="color:var(--text-muted);font-size:.875rem;margin-top:.6rem;">Đang tải...</p>
+        </div>
+        <style>@@keyframes shopSpin { to { transform:rotate(360deg); } }</style>
+
+        <!-- productArea: server render lần đầu bởi JS sau khi trang load -->
+        <div id="productArea">
+            <!-- nội dung được render bởi JS từ dữ liệu server -->
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// ── State đồng bộ từ server ─────────────────────────────────────────────
+const _s = {
+    searchValue: '@Html.Raw(input.SearchValue?.Replace("'","\\'")??"" )',
+    categoryId:  @input.CategoryID,
+    minPrice:    @input.MinPrice,
+    maxPrice:    @input.MaxPrice,
+    viewMode:    '@Model.ViewMode',
+    page:        1,
+    pageCount:   @Model.PageCount,
+    totalCount:  @Model.TotalCount
+};
+const _csrf = '@csrfToken';
+
+// ── Render product card ─────────────────────────────────────────────────
+function _card(p) {
+    const url   = `/Product/Detail/${p.productID}`;
+    const img   = `/images/products/${p.photo}`;
+    return `<div class="col">
+      <div class="product-card">
+        <div class="product-card-img-wrap">
+          <img src="${img}" alt="${p.productName}" loading="lazy"/>
+          <div class="product-card-overlay">
+            <a href="${url}" class="overlay-btn" title="Xem chi tiết">
+              <i class="bi bi-eye"></i></a>
+          </div>
+        </div>
+        <div class="product-card-body">
+          <a href="${url}" class="product-name">${p.productName}</a>
+          <div class="product-unit"><i class="bi bi-box me-1 opacity-50"></i>${p.unit}</div>
+          <div class="product-price">${p.priceText} <small style="font-size:.65em">₫</small></div>
+          <div class="d-flex gap-1 mt-auto">
+            <a href="${url}" class="btn-add-cart" style="flex:1;justify-content:center">
+              <i class="bi bi-eye"></i> Xem chi tiết</a>
+            <button onclick="addToCartFromList(${p.productID})"
+              style="width:38px;height:38px;border-radius:8px;background:var(--primary);
+                     color:#fff;border:none;cursor:pointer;display:flex;
+                     align-items:center;justify-content:center;"
+              title="Thêm vào giỏ hàng"><i class="bi bi-cart-plus"></i></button>
+          </div>
+        </div>
+      </div></div>`;
+}
+
+function _listItem(p) {
+    const url = `/Product/Detail/${p.productID}`;
+    const img = `/images/products/${p.photo}`;
+    return `<div class="product-list-item">
+      <img src="${img}" class="product-list-img" alt="${p.productName}" loading="lazy"/>
+      <div class="product-list-body">
+        <a href="${url}" class="product-list-name">${p.productName}</a>
+        <p class="product-list-desc"></p>
+        <div class="product-list-footer">
+          <span style="font-size:1.05rem;font-weight:700;color:var(--primary)">${p.priceText} ₫</span>
+          <div class="d-flex gap-2">
+            <a href="${url}" style="padding:.42rem .9rem;border:1.5px solid var(--border);
+               border-radius:7px;font-size:.82rem;color:var(--text);text-decoration:none">
+              <i class="bi bi-eye me-1"></i>Chi tiết</a>
+            <button onclick="addToCartFromList(${p.productID})"
+              style="padding:.42rem .9rem;background:var(--navy);color:#fff;
+                     border:none;border-radius:7px;font-size:.82rem;cursor:pointer">
+              <i class="bi bi-cart-plus me-1"></i>Thêm giỏ</button>
+          </div>
+        </div>
+      </div></div>`;
+}
+
+// ── Render pagination ───────────────────────────────────────────────────
+function _pagination(currentPage, pageCount) {
+    if (pageCount <= 1) return '';
+    let html = '<nav class="shop-pagination">';
+    if (currentPage > 1)
+        html += `<a href="#" onclick="goPage(${currentPage-1});return false">
+                   <i class="bi bi-chevron-left"></i></a>`;
+    for (let i = 1; i <= pageCount; i++) {
+        if (i === currentPage)
+            html += `<span class="active">${i}</span>`;
+        else if (i === 1 || i === pageCount || Math.abs(i - currentPage) <= 2)
+            html += `<a href="#" onclick="goPage(${i});return false">${i}</a>`;
+        else if (Math.abs(i - currentPage) === 3)
+            html += `<span class="disabled">…</span>`;
+    }
+    if (currentPage < pageCount)
+        html += `<a href="#" onclick="goPage(${currentPage+1});return false">
+                   <i class="bi bi-chevron-right"></i></a>`;
+    html += '</nav>';
+    return html;
+}
+
+// ── Render khu vực sản phẩm từ data JSON ────────────────────────────────
+function _render(data) {
+    const area = document.getElementById('productArea');
+    if (!area) return;
+
+    if (!data.items || data.items.length === 0) {
+        area.innerHTML = `<div class="empty-state">
+          <i class="bi bi-box-seam d-block"></i>
+          <h5>Không tìm thấy sản phẩm nào</h5>
+          <p>Thử thay đổi bộ lọc hoặc từ khoá tìm kiếm</p>
+          <a href="/Product" class="btn-shop-outline mt-2 d-inline-block">
+            Xem tất cả sản phẩm</a></div>`;
+        return;
+    }
+
+    let html = '';
+    if (data.viewMode === 'grid') {
+        html = `<div class="row row-cols-2 row-cols-md-2 row-cols-lg-3 g-3">
+                  ${data.items.map(_card).join('')}
+                </div>`;
+    } else {
+        html = data.items.map(_listItem).join('');
+    }
+    html += _pagination(data.currentPage, data.pageCount);
+    area.innerHTML = html;
+
+    // Cập nhật state
+    _s.pageCount  = data.pageCount;
+    _s.totalCount = data.totalCount;
+
+    // Cập nhật label
+    const cntEl = document.getElementById('productCount');
+    if (cntEl) {
+        let t = data.searchValue
+            ? `Kết quả cho "<strong>${data.searchValue}</strong>": ` : '';
+        t += `<strong>${data.totalCount}</strong> sản phẩm`;
+        cntEl.innerHTML = t;
+    }
+
+    // Cập nhật active sidebar
+    _updateActive();
+}
+
+// ── Gọi API ──────────────────────────────────────────────────────────────
+async function _load() {
+    const area    = document.getElementById('productArea');
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) spinner.style.display = 'block';
+    if (area)    area.style.opacity    = '0.3';
+
+    try {
+        const qs = new URLSearchParams({
+            searchValue: _s.searchValue,
+            categoryId:  _s.categoryId,
+            minPrice:    _s.minPrice,
+            maxPrice:    _s.maxPrice,
+            viewMode:    _s.viewMode,
+            page:        _s.page
+        });
+        const resp = await fetch('/Product/Filter?' + qs);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();   // JSON thuần, không dính Razor/Layout
+        _render(data);
+        if (area) area.style.opacity = '1';
+    } catch(e) {
+        console.error('Filter error:', e);
+        if (area) area.style.opacity = '1';
+    } finally {
+        if (spinner) spinner.style.display = 'none';
+    }
+}
+
+// ── Load lần đầu ngay khi trang sẵn sàng ────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => _load());
+
+// ── Pagination ───────────────────────────────────────────────────────────
+function goPage(p) { _s.page = p; _load(); }
+
+// ── Active sidebar ───────────────────────────────────────────────────────
+function _updateActive() {
+    document.querySelectorAll('[data-filter]').forEach(el => {
+        el.classList.remove('active');
+        const p  = new URLSearchParams(el.dataset.filter);
+        const cid = p.has('categoryId') ? parseInt(p.get('categoryId')) : -1;
+        const mn  = p.has('minPrice')   ? parseFloat(p.get('minPrice')) : -1;
+        const mx  = p.has('maxPrice')   ? parseFloat(p.get('maxPrice')) : -1;
+        if ((cid >= 0 && cid === _s.categoryId) ||
+            (mn  >= 0 && mn  === _s.minPrice && mx === _s.maxPrice))
+            el.classList.add('active');
+    });
+}
+
+// ── Click filter (category / price range) ────────────────────────────────
+document.querySelectorAll('[data-filter]').forEach(el => {
+    el.addEventListener('click', function(e) {
+        e.preventDefault();
+        const p = new URLSearchParams(this.dataset.filter);
+        if (p.has('categoryId')) _s.categoryId = parseInt(p.get('categoryId'));
+        if (p.has('minPrice'))   _s.minPrice   = parseFloat(p.get('minPrice'));
+        if (p.has('maxPrice'))   _s.maxPrice   = parseFloat(p.get('maxPrice'));
+        _s.page = 1;
+        _load();
+    });
+});
+
+// ── Nút Áp dụng giá ──────────────────────────────────────────────────────
+document.getElementById('btnApplyPrice')?.addEventListener('click', () => {
+    _s.minPrice = parseFloat(document.querySelector('[name=minPrice]')?.value) || 0;
+    _s.maxPrice = parseFloat(document.querySelector('[name=maxPrice]')?.value) || 0;
+    _s.page = 1;
+    _load();
+});
+
+// ── Nút Xóa bộ lọc ───────────────────────────────────────────────────────
+document.getElementById('btnClearFilter')?.addEventListener('click', e => {
+    e.preventDefault();
+    _s.categoryId = 0; _s.minPrice = 0; _s.maxPrice = 0;
+    _s.searchValue = ''; _s.page = 1;
+    document.getElementById('inlineSearch').value = '';
+    _load();
+});
+
+// ── Search ────────────────────────────────────────────────────────────────
+function doSearch() {
+    _s.searchValue = document.getElementById('inlineSearch').value.trim();
+    _s.page = 1;
+    _load();
+}
+document.getElementById('inlineSearch')
+    .addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+    });
+
+// ── Toggle Grid/List ──────────────────────────────────────────────────────
+function setViewMode(mode) {
+    _s.viewMode = mode; _s.page = 1;
+    document.querySelectorAll('.view-toggle .btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.view-toggle .btn[onclick*="${mode}"]`)?.classList.add('active');
+    _load();
+}
+
+// ── Add to cart ───────────────────────────────────────────────────────────
+async function addToCartFromList(productId) {
+    const resp = await fetch('/Cart/AddToCart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                   'RequestVerificationToken': _csrf },
+        body: `productId=${productId}&quantity=1`
+    });
+    const data = await resp.json();
+    const badge = document.getElementById('cartBadge');
+    if (badge) {
+        badge.textContent   = data.cartCount > 99 ? '99+' : data.cartCount;
+        badge.style.display = data.cartCount > 0 ? '' : 'none';
+    }
+    const msg = document.getElementById('cartToastMsg');
+    if (msg) msg.innerHTML = `<i class="bi bi-cart-check me-2"></i>${data.message}`;
+    const toast = document.getElementById('cartToast');
+    if (toast) {
+        toast.style.background = data.success ? 'var(--navy)' : '#dc3545';
+        bootstrap.Toast.getOrCreateInstance(toast, { delay: 2500 }).show();
+    }
+}
+</script>
+}

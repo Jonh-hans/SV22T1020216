@@ -1,0 +1,125 @@
+@model SV22T1020216.Shop.Models.ProfileInput
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string initials = (Model.CustomerName.Length > 0)
+        ? Model.CustomerName.Split(' ').Last().Substring(0, 1).ToUpper()
+        : "?";
+}
+
+<div class="profile-wrapper">
+    <div class="row g-4">
+
+        <!-- ===== SIDEBAR ===== -->
+        <div class="col-lg-3">
+            <div class="profile-sidebar">
+                <div class="profile-sidebar-header">
+                    <div class="profile-avatar">@initials</div>
+                    <h6>@Model.CustomerName</h6>
+                    <small>@Model.Email</small>
+                </div>
+
+                <nav class="profile-nav d-flex flex-column">
+                    <a href="~/Account/Profile"
+                       class="nav-link @(ViewData["Title"]?.ToString() == "Thông tin cá nhân" ? "active" : "")">
+                        <i class="bi bi-person"></i> Thông tin cá nhân
+                    </a>
+                    <a href="~/Account/ChangePassword"
+                       class="nav-link @(ViewData["Title"]?.ToString() == "Đổi mật khẩu" ? "active" : "")">
+                        <i class="bi bi-key"></i> Đổi mật khẩu
+                    </a>
+                    <a href="~/Order" class="nav-link">
+                        <i class="bi bi-bag-check"></i> Đơn hàng của tôi
+                    </a>
+                    <hr style="margin:.5rem 0;border-color:var(--border);" />
+                    <a href="~/Account/Logout" class="nav-link text-danger">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- ===== NỘI DUNG CHÍNH ===== -->
+        <div class="col-lg-9">
+            <div class="profile-card">
+                <div class="profile-card-header">
+                    <h5><i class="bi bi-person-circle me-2" style="color:var(--primary)"></i>Thông tin cá nhân</h5>
+                    <p>Cập nhật thông tin tài khoản của bạn</p>
+                </div>
+
+                @if (TempData["ProfileSuccess"] != null)
+                {
+                    <div class="alert-shop-success mb-4">
+                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["ProfileSuccess"]
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert-shop-danger mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Vui lòng kiểm tra lại thông tin
+                    </div>
+                }
+
+                <form method="post" asp-action="Profile" asp-controller="Account" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CustomerID" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CustomerName" class="form-label"></label>
+                            <input asp-for="CustomerName" class="form-control"
+                                   placeholder="Họ và tên đầy đủ" />
+                            <span asp-validation-for="CustomerName" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ContactName" class="form-label"></label>
+                            <input asp-for="ContactName" class="form-control"
+                                   placeholder="Tên giao dịch" />
+                            <span asp-validation-for="ContactName" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control"
+                                   placeholder="email@example.com" />
+                            <span asp-validation-for="Email" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control"
+                                   placeholder="0912 345 678" />
+                            <span asp-validation-for="Phone" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label asp-for="Province" class="form-label"></label>
+                            <select asp-for="Province"
+                                    asp-items="@(ViewBag.Provinces as IEnumerable<SelectListItem>)"
+                                    class="form-select">
+                            </select>
+                        </div>
+                        <div class="col-md-7 mb-3">
+                            <label asp-for="Address" class="form-label"></label>
+                            <input asp-for="Address" class="form-control"
+                                   placeholder="Số nhà, tên đường, phường/xã..." />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-2">
+                        <button type="submit" class="btn-shop-primary">
+                            <i class="bi bi-check-lg me-1"></i>Lưu thay đổi
+                        </button>
+                        <a href="~/" class="btn-shop-outline">Huỷ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>

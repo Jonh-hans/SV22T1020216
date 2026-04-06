@@ -1,0 +1,23 @@
+@model SV22T1020216.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-success">
+    <strong class="modal-title">Hoàn tất đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="alert alert-success d-flex align-items-center">
+        <i class="bi bi-check-circle me-2"></i>
+        Xác nhận đơn hàng <strong>#@Model.OrderID</strong> đã giao thành công và hoàn tất?
+    </div>
+</div>
+<div class="modal-footer">
+    <form method="post" action="~/Order/FinishConfirm">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> Hoàn tất
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

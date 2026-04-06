@@ -1,0 +1,190 @@
+@model SV22T1020216.Shop.Models.RegisterInput
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-wrapper" style="align-items:flex-start;padding-top:2rem;">
+    <div class="auth-card" style="max-width:960px;">
+        <div class="row g-0">
+
+            <!-- ===== BÊN TRÁI: Banner ===== -->
+            <div class="col-md-4 auth-banner" style="min-height:auto;">
+                <div class="auth-icon">
+                    <i class="bi bi-person-plus-fill" style="color:var(--primary)"></i>
+                </div>
+                <div class="brand-logo">SV22T1020216</div>
+                <p>
+                    Tạo tài khoản để trải nghiệm mua sắm tốt hơn:<br />
+                    theo dõi đơn hàng, lưu địa chỉ giao hàng và nhiều hơn nữa.
+                </p>
+                <hr style="border-color:rgba(255,255,255,.2);margin:1.5rem 0;" />
+                <p style="font-size:.85rem;">Đã có tài khoản?</p>
+                <a href="~/Account/Login" class="btn-shop-outline"
+                   style="color:#fff;border-color:rgba(255,255,255,.5);">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                </a>
+            </div>
+
+            <!-- ===== BÊN PHẢI: Form ===== -->
+            <div class="col-md-8 auth-form-panel">
+                <h3>Tạo tài khoản mới</h3>
+                <p class="auth-subtitle">Điền đầy đủ thông tin để hoàn tất đăng ký</p>
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert-shop-danger mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Vui lòng kiểm tra lại thông tin đã nhập
+                    </div>
+                }
+
+                <form method="post" asp-action="Register" asp-controller="Account" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Họ tên + Tên giao dịch -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CustomerName" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input asp-for="CustomerName" class="form-control"
+                                       placeholder="Nguyễn Văn A" autofocus />
+                            </div>
+                            <span asp-validation-for="CustomerName" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ContactName" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-badge-tm"></i></span>
+                                <input asp-for="ContactName" class="form-control"
+                                       placeholder="Biệt danh / tên giao dịch" />
+                            </div>
+                            <span asp-validation-for="ContactName" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <!-- Email + Điện thoại -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control"
+                                       placeholder="example@email.com" autocomplete="email" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input asp-for="Phone" class="form-control"
+                                       placeholder="0912 345 678" />
+                            </div>
+                            <span asp-validation-for="Phone" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <!-- Tỉnh thành + Địa chỉ -->
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label asp-for="Province" class="form-label"></label>
+                            <select asp-for="Province"
+                                    asp-items="@(ViewBag.Provinces as IEnumerable<SelectListItem>)"
+                                    class="form-select"
+                                    style="border:1.5px solid var(--border);border-radius:8px;padding:.6rem .9rem;">
+                            </select>
+                            <span asp-validation-for="Province" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-7 mb-3">
+                            <label asp-for="Address" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                <input asp-for="Address" class="form-control"
+                                       placeholder="Số nhà, tên đường, phường/xã..." />
+                            </div>
+                            <span asp-validation-for="Address" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <!-- Mật khẩu + Xác nhận -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input asp-for="Password" type="password" class="form-control"
+                                       placeholder="Ít nhất 6 ký tự" id="regPassword"
+                                       autocomplete="new-password" />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('regPassword', this)"
+                                        style="border:1.5px solid var(--border);border-left:none;border-radius:0 8px 8px 0;">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control"
+                                       placeholder="Nhập lại mật khẩu" id="regConfirm"
+                                       autocomplete="new-password" />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('regConfirm', this)"
+                                        style="border:1.5px solid var(--border);border-left:none;border-radius:0 8px 8px 0;">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-validation"></span>
+                        </div>
+                    </div>
+
+                    <!-- Điều khoản -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                            <label class="form-check-label" for="agreeTerms"
+                                   style="font-size:.85rem;color:var(--text-muted);">
+                                Tôi đồng ý với
+                                <a href="#" target="_blank">Điều khoản sử dụng</a>
+                                và
+                                <a href="#" target="_blank">Chính sách bảo mật</a>
+                                của SV22T1020216
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-shop-primary w-100 d-block text-center"
+                            id="btnRegister">
+                        <i class="bi bi-person-check me-2"></i>Hoàn tất đăng ký
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon  = btn.querySelector('i');
+            input.type  = input.type === 'password' ? 'text' : 'password';
+            icon.className = input.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+        }
+
+        // Kiểm tra điều khoản trước khi submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const chk = document.getElementById('agreeTerms');
+            if (!chk.checked) {
+                e.preventDefault();
+                chk.classList.add('is-invalid');
+                alert('Vui lòng đồng ý với Điều khoản sử dụng để tiếp tục');
+            }
+        });
+    </script>
+}

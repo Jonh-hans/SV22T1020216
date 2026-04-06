@@ -1,0 +1,53 @@
+@model IEnumerable<SV22T1020216.Models.Catalog.ProductAttribute>
+@{
+    int productId = ViewBag.ProductID ?? (Model.FirstOrDefault()?.ProductID ?? 0);
+}
+
+<div class="card card-success card-outline mt-3" id="attributes">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-list-check me-2"></i> Thuộc tính mặt hàng
+        </h5>
+        <a href="~/Product/CreateAttribute/@productId" class="btn btn-sm btn-success">
+            <i class="bi bi-plus-circle me-1"></i> Thêm thuộc tính
+        </a>
+    </div>
+    <div class="card-body p-1">
+        @if (!Model.Any())
+        {
+            <p class="text-center text-muted p-3 mb-0">Chưa có thuộc tính nào</p>
+        }
+        else
+        {
+            <table class="table table-bordered table-hover mb-0 align-middle">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Tên thuộc tính</th>
+                        <th>Giá trị</th>
+                        <th class="text-center" style="width:80px;">Thứ tự</th>
+                        <th class="text-center" style="width:100px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderBy(a => a.DisplayOrder))
+                    {
+                        <tr>
+                            <td>@item.AttributeName</td>
+                            <td>@item.AttributeValue</td>
+                            <td class="text-center">@item.DisplayOrder</td>
+                            <td class="text-center text-nowrap">
+                                <a href="~/Product/EditAttribute/@productId?attributeId=@item.AttributeID" class="btn btn-sm btn-primary" title="Cập nhật">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="~/Product/DeleteAttribute/@productId?attributeId=@item.AttributeID" class="btn btn-sm btn-danger" title="Xóa"
+                                   onclick="return confirm('Bạn có chắc muốn xóa thuộc tính này không?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

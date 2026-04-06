@@ -1,0 +1,23 @@
+@model SV22T1020216.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-danger">
+    <strong class="modal-title">Từ chối đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="alert alert-danger d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Bạn có chắc chắn muốn <strong>từ chối</strong> đơn hàng <strong>#@Model.OrderID</strong> không?
+    </div>
+</div>
+<div class="modal-footer">
+    <form method="post" action="~/Order/RejectConfirm">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle"></i> Từ chối
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

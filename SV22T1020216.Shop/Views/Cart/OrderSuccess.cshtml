@@ -1,0 +1,384 @@
+@model SV22T1020216.Shop.Models.OrderSuccessViewModel
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+@section Styles {
+<style>
+/* ── SUCCESS PAGE ───────────────────────────────── */
+.success-wrapper {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+}
+
+/* Header animation */
+.success-hero {
+    text-align: center;
+    padding: 2.5rem 1rem 2rem;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.success-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), #f97316, var(--primary));
+    background-size: 200%;
+    animation: shimmer 2s infinite;
+}
+@@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position:  200% center; }
+}
+
+.success-icon {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #198754, #20c997);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 2.5rem;
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(25,135,84,.35);
+    animation: popIn .5s cubic-bezier(.175,.885,.32,1.275) both;
+}
+@@keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+.success-hero h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: .5rem;
+}
+.success-hero p {
+    color: var(--text-muted);
+    font-size: .95rem;
+    margin-bottom: .5rem;
+}
+.order-id-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: rgba(233,69,96,.08);
+    color: var(--primary);
+    font-size: .9rem;
+    font-weight: 700;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    border: 1px solid rgba(233,69,96,.2);
+}
+
+/* Info cards */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+@@media(max-width:576px) { .info-grid { grid-template-columns: 1fr; } }
+
+.info-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.1rem;
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+}
+.info-card-icon {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: rgba(233,69,96,.08);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.info-card-label {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-bottom: .15rem;
+    font-weight: 500;
+}
+.info-card-value {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.35;
+}
+
+/* Order items summary */
+.order-items-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+.order-items-header {
+    background: var(--navy);
+    color: rgba(255,255,255,.85);
+    padding: .75rem 1.25rem;
+    font-size: .82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+.success-item-row {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: .85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+.success-item-row:last-child { border-bottom: none; }
+.success-item-img {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f5f5f5;
+    flex-shrink: 0;
+}
+.success-item-name {
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--navy);
+    flex: 1;
+}
+.success-item-meta { font-size: .78rem; color: var(--text-muted); }
+.success-item-price {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+/* Total row */
+.success-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: #fafafa;
+    border-top: 2px solid var(--border);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--navy);
+}
+.success-total .val { color: var(--primary); font-size: 1.2rem; }
+
+/* Timeline / next steps */
+.next-steps {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.next-steps h6 {
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.1rem;
+    font-size: .95rem;
+}
+.timeline { display: flex; gap: 0; }
+.tl-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+.tl-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+}
+.tl-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto .5rem;
+    font-size: .9rem;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+}
+.tl-item.done .tl-dot {
+    background: linear-gradient(135deg,var(--primary),#f97316);
+    border-color: var(--primary);
+    color: #fff;
+}
+.tl-label { font-size: .75rem; color: var(--text-muted); font-weight: 500; line-height: 1.3; }
+.tl-item.done .tl-label { color: var(--primary); font-weight: 600; }
+
+/* Action buttons */
+.action-row {
+    display: flex;
+    gap: .75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+</style>
+}
+
+<div class="success-wrapper">
+
+    <!-- ── Hero ── -->
+    <div class="success-hero">
+        <div class="success-icon">
+            <i class="bi bi-check-lg"></i>
+        </div>
+        <h2>Đặt hàng thành công! 🎉</h2>
+        <p>Cảm ơn bạn đã tin tưởng SV22T1020216. Đơn hàng của bạn đang được xử lý.</p>
+        <div class="order-id-badge">
+            <i class="bi bi-receipt"></i>
+            Mã đơn hàng: #@Model.OrderID
+        </div>
+    </div>
+
+    <!-- ── Thông tin đơn hàng ── -->
+    <div class="info-grid">
+        <div class="info-card">
+            <div class="info-card-icon"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <div class="info-card-label">Thời gian đặt hàng</div>
+                <div class="info-card-value">@Model.OrderTime.ToString("HH:mm — dd/MM/yyyy")</div>
+            </div>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="bi bi-person-check"></i></div>
+            <div>
+                <div class="info-card-label">Người nhận hàng</div>
+                <div class="info-card-value">@Model.ReceiverName</div>
+            </div>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="bi bi-geo-alt"></i></div>
+            <div>
+                <div class="info-card-label">Địa chỉ giao hàng</div>
+                <div class="info-card-value">@Model.DeliveryAddress, @Model.DeliveryProvince</div>
+            </div>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <div class="info-card-label">Dự kiến giao hàng</div>
+                <div class="info-card-value">2 – 5 ngày làm việc</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Danh sách mặt hàng đã đặt ── -->
+    <div class="order-items-card">
+        <div class="order-items-header">
+            <i class="bi bi-box-seam me-2"></i>
+            Chi tiết @Model.TotalItems sản phẩm đã đặt
+        </div>
+
+        @foreach (var item in Model.OrderedItems)
+        {
+            <div class="success-item-row">
+                <img src="~/images/products/@item.Photo"
+                     class="success-item-img"
+                     alt="@item.ProductName" />
+                <div class="flex-grow-1">
+                    <div class="success-item-name">@item.ProductName</div>
+                    <div class="success-item-meta">
+                        @item.Unit &nbsp;·&nbsp; @item.Price.ToString("N0") ₫/cái &nbsp;·&nbsp;
+                        Số lượng: <strong>@item.Quantity</strong>
+                    </div>
+                </div>
+                <div class="success-item-price">@item.SubTotal.ToString("N0") ₫</div>
+            </div>
+        }
+
+        <div class="success-total">
+            <span>Tổng thanh toán</span>
+            <span class="val">@Model.TotalAmount.ToString("N0") ₫</span>
+        </div>
+    </div>
+
+    <!-- ── Theo dõi tiến trình ── -->
+    <div class="next-steps">
+        <h6><i class="bi bi-map me-2" style="color:var(--primary);"></i>Hành trình đơn hàng</h6>
+        <div class="timeline">
+            @{
+                var steps = new[]
+                {
+                    ("bi-check-circle-fill", "Đặt hàng\nthành công"),
+                    ("bi-hourglass-split",   "Đang\nxử lý"),
+                    ("bi-truck",             "Đang\ngiao hàng"),
+                    ("bi-house-check",       "Đã\nnhận hàng"),
+                };
+            }
+            @for (int i = 0; i < steps.Length; i++)
+            {
+                var (icon, label) = steps[i];
+                bool done = i == 0;
+                <div class="tl-item @(done ? "done" : "")">
+                    <div class="tl-dot"><i class="bi @icon"></i></div>
+                    <div class="tl-label">@label.Replace("\n","<br/>").ToHtmlString()</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── Nút hành động ── -->
+    <div class="action-row">
+        <a href="~/Product" class="btn-shop-primary">
+            <i class="bi bi-bag me-1"></i> Tiếp tục mua sắm
+        </a>
+        <a href="~/Account/Profile" class="btn-shop-outline">
+            <i class="bi bi-person me-1"></i> Thông tin tài khoản
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+    // Hiệu ứng confetti nhẹ khi load trang thành công
+    (function() {
+        const colors = ['#e94560','#f97316','#3b82f6','#10b981','#f59e0b'];
+        for (let i = 0; i < 60; i++) {
+            const el = document.createElement('div');
+            const size = Math.random() * 8 + 4;
+            el.style.cssText = `
+                position:fixed; top:-20px;
+                left:${Math.random()*100}vw;
+                width:${size}px; height:${size}px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                border-radius:${Math.random()>.5?'50%':'2px'};
+                opacity:${Math.random()*.8+.2};
+                animation: fall ${Math.random()*2+1.5}s linear ${Math.random()*1}s forwards;
+                pointer-events:none; z-index:9999;`;
+            document.body.appendChild(el);
+        }
+        const style = document.createElement('style');
+        style.textContent = `@@keyframes fall {
+            to { transform: translateY(105vh) rotate(${Math.random()*720}deg); opacity:0; }
+        }`;
+        document.head.appendChild(style);
+        // Tự xóa confetti sau 4 giây
+        setTimeout(() => document.querySelectorAll('[style*="fall"]').forEach(e=>e.remove()), 4000);
+    })();
+</script>
+}

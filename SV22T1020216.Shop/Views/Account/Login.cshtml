@@ -1,0 +1,132 @@
+@model SV22T1020216.Shop.Models.LoginInput
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string? returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width:860px;">
+        <div class="row g-0">
+
+            <!-- ===== BÊN TRÁI: Banner ===== -->
+            <div class="col-md-5 auth-banner">
+                <div class="auth-icon">
+                    <i class="bi bi-bag-heart-fill" style="color:var(--primary)"></i>
+                </div>
+                <div class="brand-logo">SV22T1020216</div>
+                <p>
+                    Mua sắm thông minh, chất lượng đảm bảo.<br />
+                    Hàng ngàn sản phẩm chờ bạn khám phá.
+                </p>
+                <hr style="border-color:rgba(255,255,255,.2);margin:1.5rem 0;" />
+                <p style="font-size:.85rem;">
+                    Chưa có tài khoản?
+                </p>
+                <a href="~/Account/Register" class="btn-shop-outline" style="color:#fff;border-color:rgba(255,255,255,.5);">
+                    <i class="bi bi-person-plus me-1"></i> Đăng ký ngay
+                </a>
+            </div>
+
+            <!-- ===== BÊN PHẢI: Form ===== -->
+            <div class="col-md-7 auth-form-panel">
+                <h3>Chào mừng trở lại!</h3>
+                <p class="auth-subtitle">Đăng nhập để tiếp tục mua sắm</p>
+
+                @if (TempData["RegisterSuccess"] != null)
+                {
+                    <div class="alert-shop-success mb-3">
+                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["RegisterSuccess"]
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert-shop-danger mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-action="Login" asp-controller="Account"
+                      asp-route-returnUrl="@returnUrl" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control"
+                                   placeholder="example@email.com" autocomplete="email" autofocus />
+                        </div>
+                        <span asp-validation-for="Email" class="text-validation"></span>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label asp-for="Password" class="form-label mb-0"></label>
+                            <span style="font-size:.82rem;color:var(--text-muted);"
+                                  title="Vui lòng liên hệ quản trị viên để được hỗ trợ">
+                                Quên mật khẩu?
+                            </span>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" type="password" class="form-control"
+                                   placeholder="Nhập mật khẩu" autocomplete="current-password"
+                                   id="loginPassword" />
+                            <button type="button" class="btn btn-outline-secondary border-start-0"
+                                    onclick="togglePassword('loginPassword', this)"
+                                    style="border:1.5px solid var(--border);border-left:none;border-radius:0 8px 8px 0;">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-validation"></span>
+                    </div>
+
+                    <!-- Ghi nhớ -->
+                    <div class="mb-4 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+                        <label class="form-check-label" for="rememberMe"
+                               style="font-size:.88rem;color:var(--text-muted);">
+                            Ghi nhớ đăng nhập trong 30 ngày
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-shop-primary w-100 d-block text-center">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                    </button>
+                </form>
+
+                <div class="auth-divider mt-4">hoặc</div>
+
+                <div class="text-center" style="font-size:.88rem;color:var(--text-muted);">
+                    Chưa có tài khoản?
+                    <a href="~/Account/Register" class="fw-600">Đăng ký miễn phí</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon  = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+}

@@ -1,0 +1,23 @@
+@model SV22T1020216.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-warning">
+    <strong class="modal-title">Hủy đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="alert alert-warning d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Bạn có chắc chắn muốn <strong>hủy</strong> đơn hàng <strong>#@Model.OrderID</strong> không?
+    </div>
+</div>
+<div class="modal-footer">
+    <form method="post" action="~/Order/CancelConfirm">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <button type="submit" class="btn btn-warning">
+            <i class="bi bi-x-circle"></i> Hủy đơn hàng
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

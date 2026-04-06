@@ -1,0 +1,95 @@
+﻿@{
+    ViewBag.Title = "Chi tiết đơn hàng #10248";
+}
+
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-info-circle me-1"></i> Thông tin đơn hàng</h3>
+        <div class="card-tools">
+            <span class="badge bg-info fs-6">Đang giao hàng</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p><b>Khách hàng:</b> Công ty ABC</p>
+                <p><b>Người giao hàng:</b> Anh A Cần Thơ</p>
+                <p><b>Địa chỉ giao:</b> 123 Đường 3/2, Ninh Kiều, Cần Thơ</p>
+            </div>
+            <div class="col-md-4">
+                <p><b>Ngày lập:</b> 01/02/2026 08:30</p>
+                <p><b>Nhân viên phụ trách:</b> Trần Văn Quản Lý</p>
+                <p><b>Đơn vị vận chuyển:</b> Giao Hàng Nhanh</p>
+            </div>
+            <div class="col-md-4">
+                <p><b>Thời điểm duyệt:</b> 01/02/2026 10:00</p>
+                <p><b>Thời điểm giao:</b> 02/02/2026 14:00</p>
+                <p><b>Thời điểm hoàn tất:</b> ...</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <a href="#" class="btn btn-success"><i class="bi bi-check-lg"></i> Xác nhận hoàn tất</a>
+        <a href="#" class="btn btn-danger"><i class="bi bi-x-circle"></i> Hủy đơn hàng</a>
+        <a href="#" class="btn btn-warning float-end"><i class="bi bi-pencil"></i> Sửa địa chỉ giao</a>
+    </div>
+</div>
+
+<div class="card card-outline card-info">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-list-ol me-1"></i> Danh sách mặt hàng</h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus"></i> Bổ sung sản phẩm
+            </button>
+        </div>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-striped align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center">STT</th>
+                    <th>Tên sản phẩm</th>
+                    <th class="text-center">ĐVT</th>
+                    <th class="text-center">Số lượng</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-end">Thành tiền</th>
+                    <th class="text-end" style="width:80px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td>Samsung Galaxy S24 Ultra</td>
+                    <td class="text-center">Cái</td>
+                    <td class="text-center">1</td>
+                    <td class="text-end">30,000,000</td>
+                    <td class="text-end">30,000,000</td>
+                    <td class="text-end">
+                        <a href="#" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="#" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td>Ốp lưng Silicon</td>
+                    <td class="text-center">Cái</td>
+                    <td class="text-center">2</td>
+                    <td class="text-end">150,000</td>
+                    <td class="text-end">300,000</td>
+                    <td class="text-end">
+                        <a href="#" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="#" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="text-end fw-bold">Tổng cộng:</td>
+                    <td class="text-end fw-bold text-danger">30,300,000</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

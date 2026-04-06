@@ -1,0 +1,329 @@
+@model SV22T1020216.Shop.Models.MyOrdersViewModel
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var customer = ShopContext.CurrentCustomer;
+    string initials = (customer?.DisplayName?.Length > 0)
+        ? customer.DisplayName.Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+}
+
+@section Styles {
+<style>
+/* ── Badge trạng thái — ánh xạ 1-1 với OrderStatusEnum trong DB ── */
+.badge-status {
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: .32rem .75rem; border-radius: 20px;
+    font-size: .76rem; font-weight: 700; letter-spacing: .2px;
+    white-space: nowrap;
+}
+.badge-status-new       { background:#fff3cd; color:#856404; border:1px solid #ffc107; }
+.badge-status-accepted  { background:#cff4fc; color:#055160; border:1px solid #0dcaf0; }
+.badge-status-shipping  { background:#cfe2ff; color:#084298; border:1px solid #0d6efd; }
+.badge-status-completed { background:#d1e7dd; color:#0a3622; border:1px solid #198754; }
+.badge-status-cancelled { background:#e2e3e5; color:#41464b; border:1px solid #adb5bd; }
+.badge-status-rejected  { background:#f8d7da; color:#842029; border:1px solid #dc3545; }
+
+/* ── Sidebar (dùng lại pattern từ Account) ── */
+.profile-sidebar { background:#fff; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); overflow:hidden; }
+.profile-sidebar-header { background:linear-gradient(135deg,var(--navy),var(--accent)); padding:2rem 1.5rem; text-align:center; color:#fff; }
+.profile-avatar { width:80px; height:80px; background:rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:2rem; font-weight:700; color:#fff; border:3px solid rgba(255,255,255,.4); }
+.profile-nav { padding:.75rem; }
+.profile-nav .nav-link { color:var(--text)!important; border-radius:8px; padding:.65rem .9rem; font-size:.9rem; font-weight:500; display:flex; align-items:center; gap:.6rem; transition:background .15s, color .15s; margin-bottom:.2rem; }
+.profile-nav .nav-link:hover, .profile-nav .nav-link.active { background:rgba(233,69,96,.08); color:var(--primary)!important; }
+.profile-nav .nav-link.text-danger { color:#dc3545!important; }
+.profile-nav .nav-link.text-danger:hover { background:rgba(220,53,69,.08); }
+
+/* ── Order cards ── */
+.order-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+}
+.order-card:hover { box-shadow: var(--shadow); }
+
+.order-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.order-id {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex; align-items: center; gap: .4rem;
+}
+.order-id a { color: var(--navy); text-decoration: none; }
+.order-id a:hover { color: var(--primary); }
+.order-date { font-size: .78rem; color: var(--text-muted); }
+
+.order-card-body { padding: 1rem 1.25rem; }
+
+/* Preview sản phẩm trong đơn */
+.order-items-preview { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.order-item-thumb {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f5f5f5;
+    border: 1.5px solid var(--border);
+}
+.order-item-more {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 600; color: var(--text-muted);
+}
+
+.order-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem 1.25rem;
+    background: #fafafa;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.order-total {
+    font-size: .9rem;
+    color: var(--text-muted);
+}
+.order-total strong { color: var(--primary); font-size: 1rem; }
+
+/* ── Empty ── */
+.orders-empty { text-align:center; padding:4rem 1rem; background:#fff; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.orders-empty i { font-size:3.5rem; color:var(--border); display:block; margin-bottom:1rem; }
+.orders-empty h5 { font-weight:700; color:var(--navy); margin-bottom:.5rem; }
+
+/* ── Pagination ── */
+.shop-pagination { display:flex; justify-content:center; gap:.3rem; margin-top:1.5rem; flex-wrap:wrap; }
+.shop-pagination a, .shop-pagination span { min-width:38px; height:38px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.875rem; font-weight:500; border:1.5px solid var(--border); background:#fff; color:var(--text); text-decoration:none; transition:all .15s; padding:0 .5rem; }
+.shop-pagination a:hover { border-color:var(--primary); color:var(--primary); }
+.shop-pagination .active { background:var(--primary); border-color:var(--primary); color:#fff; }
+.shop-pagination .disabled { color:var(--text-muted); pointer-events:none; }
+</style>
+}
+
+<div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+        <div class="profile-sidebar">
+            <div class="profile-sidebar-header">
+                <div class="profile-avatar">@initials</div>
+                <h6 style="font-weight:600;margin-bottom:.15rem;">@customer?.DisplayName</h6>
+                <small style="color:rgba(255,255,255,.65);font-size:.8rem;">@customer?.Email</small>
+            </div>
+            <nav class="profile-nav d-flex flex-column">
+                <a href="~/Account/Profile" class="nav-link">
+                    <i class="bi bi-person"></i> Thông tin cá nhân
+                </a>
+                <a href="~/Account/ChangePassword" class="nav-link">
+                    <i class="bi bi-key"></i> Đổi mật khẩu
+                </a>
+                <a href="~/Order" class="nav-link active">
+                    <i class="bi bi-bag-check"></i> Đơn hàng của tôi
+                    @if (Model.TotalOrders > 0)
+                    {
+                        <span style="margin-left:auto;background:var(--primary);color:#fff;
+                                     border-radius:10px;padding:.1rem .45rem;font-size:.72rem;
+                                     font-weight:700;">@Model.TotalOrders</span>
+                    }
+                </a>
+                <a href="#" class="nav-link text-muted" style="cursor:default;opacity:.45;"
+                   title="Tính năng đang phát triển">
+                    <i class="bi bi-heart"></i> Sản phẩm yêu thích
+                    <small style="font-size:.7rem;margin-left:auto;">Sắp ra mắt</small>
+                </a>
+                <hr style="margin:.5rem 0;border-color:var(--border);" />
+                <a href="~/Account/Logout" class="nav-link text-danger">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <div class="col-lg-9">
+
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem;">
+            <div>
+                <h5 style="font-weight:700;color:var(--navy);margin:0;">
+                    <i class="bi bi-bag-check me-2" style="color:var(--primary);"></i>
+                    Đơn hàng của tôi
+                </h5>
+                <p style="color:var(--text-muted);font-size:.85rem;margin:.25rem 0 0;">
+                    Tổng <strong>@Model.TotalOrders</strong> đơn hàng
+                </p>
+            </div>
+            <a href="~/Product" class="btn-shop-outline" style="font-size:.85rem;padding:.4rem .9rem;">
+                <i class="bi bi-bag me-1"></i> Mua thêm
+            </a>
+        </div>
+
+        @if (TempData["OrderError"] != null)
+        {
+            <div class="alert-shop-danger mb-3">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["OrderError"]
+            </div>
+        }
+        @if (TempData["OrderSuccess"] != null)
+        {
+            <div class="alert-shop-success mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["OrderSuccess"]
+            </div>
+        }
+
+        @if (!Model.Orders.Any())
+        {
+            <div class="orders-empty">
+                <i class="bi bi-bag-x"></i>
+                <h5>Bạn chưa có đơn hàng nào</h5>
+                <p style="color:var(--text-muted);">Hãy khám phá các sản phẩm và đặt hàng ngay!</p>
+                <a href="~/Product" class="btn-shop-primary">
+                    <i class="bi bi-bag me-1"></i> Khám phá sản phẩm
+                </a>
+            </div>
+        }
+        else
+        {
+            @foreach (var order in Model.Orders)
+            {
+                @* Ánh xạ trực tiếp từ OrderStatusEnum trong DB → badge CSS *@
+                string badgeClass = order.Status switch
+                {
+                    SV22T1020216.Models.Sales.OrderStatusEnum.New       => "badge-status-new",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => "badge-status-accepted",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => "badge-status-shipping",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Completed => "badge-status-completed",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => "badge-status-cancelled",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => "badge-status-rejected",
+                    _ => "badge-status-new"
+                };
+                string statusIcon = order.Status switch
+                {
+                    SV22T1020216.Models.Sales.OrderStatusEnum.New       => "bi-clock",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => "bi-check-circle",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => "bi-truck",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Completed => "bi-bag-check",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => "bi-x-circle",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => "bi-slash-circle",
+                    _ => "bi-question-circle"
+                };
+                string statusText = order.Status switch
+                {
+                    SV22T1020216.Models.Sales.OrderStatusEnum.New       => "Chờ xác nhận",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => "Đã xác nhận",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => "Đang giao hàng",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Completed => "Đã hoàn thành",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => "Đã hủy",
+                    SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => "Bị từ chối",
+                    _ => "Không xác định"
+                };
+
+                <div class="order-card">
+                    <!-- Header đơn hàng -->
+                    <div class="order-card-header">
+                        <div class="order-id">
+                            <i class="bi bi-receipt" style="color:var(--primary);"></i>
+                            <a href="~/Order/Detail/@order.OrderID">
+                                Đơn hàng #@order.OrderID
+                            </a>
+                            <span class="order-date">
+                                · @order.OrderTime.ToString("HH:mm dd/MM/yyyy")
+                            </span>
+                        </div>
+                        <span class="badge-status @badgeClass">
+                            <i class="bi @statusIcon"></i> @statusText
+                        </span>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="order-card-body">
+                        <!-- Địa chỉ giao hàng -->
+                        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.6rem;
+                                    display:flex;align-items:flex-start;gap:.4rem;">
+                            <i class="bi bi-geo-alt-fill" style="color:var(--primary);margin-top:.1rem;flex-shrink:0;"></i>
+                            <span>@order.DeliveryAddress</span>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(order.EmployeeName) &&
+                             order.Status != SV22T1020216.Models.Sales.OrderStatusEnum.New)
+                        {
+                            <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.6rem;
+                                        display:flex;align-items:center;gap:.4rem;">
+                                <i class="bi bi-person-badge" style="color:var(--primary);"></i>
+                                Nhân viên xử lý: <strong>@order.EmployeeName</strong>
+                                @if (order.AcceptTime.HasValue)
+                                {
+                                    <span>· Duyệt lúc @order.AcceptTime.Value.ToString("dd/MM HH:mm")</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="order-card-footer">
+                        <div class="order-total">
+                            Tổng tiền:
+                            <strong>@order.SumOfPrice.ToString("N0") ₫</strong>
+                        </div>
+                        <a href="~/Order/Detail/@order.OrderID"
+                           style="display:inline-flex;align-items:center;gap:.4rem;
+                                  font-size:.85rem;font-weight:600;color:var(--primary);
+                                  text-decoration:none;padding:.4rem .85rem;
+                                  border:1.5px solid var(--primary);border-radius:7px;
+                                  transition:all .15s;"
+                           onmouseover="this.style.background='var(--primary)';this.style.color='#fff'"
+                           onmouseout="this.style.background='transparent';this.style.color='var(--primary)'">
+                            <i class="bi bi-eye"></i> Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Pagination -->
+            @if (Model.PageCount > 1)
+            {
+                <nav class="shop-pagination">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a href="~/Order?page=@(Model.CurrentPage - 1)">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    }
+                    @foreach (var pg in Model.Result.GetDisplayPages())
+                    {
+                        if (pg.IsEllipsis)
+                        {
+                            <span class="disabled">…</span>
+                        }
+                        else if (pg.IsCurrent)
+                        {
+                            <span class="active">@pg.Page</span>
+                        }
+                        else
+                        {
+                            <a href="~/Order?page=@pg.Page">@pg.Page</a>
+                        }
+                    }
+                    @if (Model.CurrentPage < Model.PageCount)
+                    {
+                        <a href="~/Order?page=@(Model.CurrentPage + 1)">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+                </nav>
+            }
+        }
+
+    </div>
+</div>

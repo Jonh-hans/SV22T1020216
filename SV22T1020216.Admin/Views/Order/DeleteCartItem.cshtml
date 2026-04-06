@@ -1,0 +1,23 @@
+@model SV22T1020216.Models.Sales.OrderDetail
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-danger">
+    <strong class="modal-title">Xóa mặt hàng khỏi giỏ</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <div class="alert alert-warning d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Bạn có chắc muốn xóa mặt hàng <strong>@ViewBag.ProductName</strong> khỏi giỏ hàng không?
+    </div>
+</div>
+<div class="modal-footer">
+    <form method="post" action="~/Order/ConfirmDeleteCartItem">
+        <input type="hidden" name="productId" value="@Model.ProductID" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

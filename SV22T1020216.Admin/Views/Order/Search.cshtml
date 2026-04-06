@@ -1,0 +1,89 @@
+@model SV22T1020216.Models.Common.PagedResult<SV22T1020216.Models.Sales.OrderSearchInfo>
+@{
+    Layout = null;
+}
+
+<div class="mb-2 text-muted">
+    Tìm thấy <strong>@Model.RowCount</strong> đơn hàng
+</div>
+
+<div class="card">
+    <div class="card-body p-1">
+        <table class="table table-bordered table-hover mb-0 align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Ngày đặt hàng</th>
+                    <th>Tên khách hàng</th>
+                    <th>Điện thoại</th>
+                    <th>Ngày duyệt</th>
+                    <th>Nhân viên xử lý</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-center" style="width:130px;">Trạng thái</th>
+                    <th class="text-center" style="width:50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.DataItems.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">Không có đơn hàng nào</td>
+                    </tr>
+                }
+                @foreach (var item in Model.DataItems)
+                {
+                    <tr>
+                        <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.CustomerPhone</td>
+                        <td>@(item.AcceptTime.HasValue ? item.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                        <td>@item.EmployeeName</td>
+                        <td class="text-end">@item.SumOfPrice.ToString("N0")</td>
+                        <td class="text-center">
+                            @{
+                                var (badgeClass, statusText) = item.Status switch
+                                {
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.New       => ("bg-warning text-dark", "Chờ duyệt"),
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.Accepted  => ("bg-info text-dark", "Đã duyệt"),
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.Shipping  => ("bg-primary", "Đang giao"),
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.Completed => ("bg-success", "Hoàn tất"),
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.Cancelled => ("bg-secondary", "Đã hủy"),
+                                    SV22T1020216.Models.Sales.OrderStatusEnum.Rejected  => ("bg-danger", "Từ chối"),
+                                    _ => ("bg-secondary", "Không xác định")
+                                };
+                            }
+                            <span class="badge @badgeClass">@statusText</span>
+                        </td>
+                        <td class="text-center">
+                            <a href="~/Order/Detail/@item.OrderID" class="btn btn-sm btn-primary" title="Xem chi tiết">
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer">
+        <ul class="pagination justify-content-center mb-0">
+            @foreach (var p in Model.GetDisplayPages())
+            {
+                if (p.IsCurrent)
+                {
+                    <li class="page-item active"><span class="page-link">@p.Page</span></li>
+                }
+                else if (p.Page == 0)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+                else
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="javascript:;"
+                           onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">@p.Page</a>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+</div>

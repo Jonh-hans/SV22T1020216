@@ -1,0 +1,608 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery AntiForgery
+@{
+    var csrfToken = AntiForgery.GetAndStoreTokens(Context).RequestToken;
+}
+@model SV22T1020216.Models.Catalog.ProductDetail
+@{
+    ViewData["Title"] = Model.ProductName;
+    string mainPhoto = string.IsNullOrEmpty(Model.MainPhoto) ? "nophoto.png" : Model.MainPhoto;
+}
+
+@section Styles {
+<style>
+/* ── PRODUCT DETAIL PAGE ───────────────────────── */
+
+/* Breadcrumb */
+.shop-breadcrumb {
+    font-size: .83rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    flex-wrap: wrap;
+}
+.shop-breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color .15s; }
+.shop-breadcrumb a:hover { color: var(--primary); }
+.shop-breadcrumb i { font-size: .7rem; opacity: .5; }
+
+/* Gallery */
+.gallery-main-wrap {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #f8f9fa;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.gallery-main-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity .25s;
+}
+.gallery-thumbs {
+    display: flex;
+    gap: .5rem;
+    margin-top: .75rem;
+    flex-wrap: wrap;
+}
+.gallery-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color .15s;
+    flex-shrink: 0;
+}
+.gallery-thumb.active,
+.gallery-thumb:hover { border-color: var(--primary); }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Info panel */
+.product-detail-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.75rem;
+    height: 100%;
+}
+.product-detail-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.35;
+    margin-bottom: .75rem;
+}
+.product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.1rem;
+}
+.meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .25rem .7rem;
+    font-size: .78rem;
+    color: var(--text-muted);
+}
+.meta-pill strong { color: var(--text); }
+
+.price-big {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: .3rem;
+}
+.price-unit { font-size: .85rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+.divider-thin { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
+
+/* Quantity selector */
+.qty-selector {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    width: fit-content;
+}
+.qty-btn {
+    width: 36px; height: 40px;
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s;
+}
+.qty-btn:hover { background: var(--border); }
+.qty-input {
+    width: 56px;
+    text-align: center;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 0 .3rem;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--navy);
+    outline: none;
+}
+/* Remove number input arrows */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.qty-input[type=number] { -moz-appearance: textfield; }
+
+/* Action buttons */
+.btn-buy-now {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: .75rem 1.5rem;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .15s, box-shadow .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+.btn-buy-now:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(233,69,96,.35);
+}
+.btn-cart {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: .75rem 1.5rem;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+.btn-cart:hover { background: #0a2040; }
+.btn-wish {
+    width: 46px; height: 46px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all .15s;
+}
+.btn-wish:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── TABS (Mô tả / Thuộc tính) ── */
+.detail-tabs {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-top: 2rem;
+}
+.detail-tab-nav {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg);
+}
+.detail-tab-btn {
+    padding: .85rem 1.5rem;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: color .15s;
+}
+.detail-tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 2px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transition: transform .2s;
+}
+.detail-tab-btn.active { color: var(--primary); }
+.detail-tab-btn.active::after { transform: scaleX(1); }
+.detail-tab-pane { display: none; padding: 1.5rem 1.75rem; }
+.detail-tab-pane.active { display: block; }
+
+.attr-table { width: 100%; border-collapse: collapse; }
+.attr-table tr:nth-child(even) td { background: var(--bg); }
+.attr-table td {
+    padding: .6rem .75rem;
+    font-size: .88rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+.attr-table td:first-child {
+    width: 38%;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.attr-table td:last-child { color: var(--text); }
+
+.product-description {
+    font-size: .92rem;
+    line-height: 1.85;
+    color: var(--text);
+}
+.product-description p { margin-bottom: .75rem; }
+
+/* ── RELATED PRODUCTS ── */
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+.section-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary) 0%, transparent 100%);
+    border-radius: 1px;
+}
+
+/* Mini product card for related */
+.related-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+}
+.related-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    color: inherit;
+}
+.related-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #f5f5f5;
+}
+.related-card-body { padding: .7rem .8rem; }
+.related-card-name {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+    margin-bottom: .3rem;
+}
+.related-card-price {
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+</style>
+}
+
+<!-- Breadcrumb -->
+<div class="shop-breadcrumb">
+    <a href="~/">Trang chủ</a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="~/Product">Sản phẩm</a>
+    @if (!string.IsNullOrEmpty(Model.CategoryName))
+    {
+        <i class="bi bi-chevron-right"></i>
+        <a href="~/Product/ByCategory/@Model.CategoryID">@Model.CategoryName</a>
+    }
+    <i class="bi bi-chevron-right"></i>
+    <span style="color:var(--text);font-weight:500;">@Model.ProductName</span>
+</div>
+
+<!-- ================================================================
+     KHU VỰC CHÍNH: Gallery + Thông tin
+================================================================ -->
+<div class="row g-4">
+
+    <!-- ─── Gallery ─── -->
+    <div class="col-lg-5">
+        <div class="gallery-main-wrap">
+            <img id="mainImg"
+                 src="~/images/products/@mainPhoto"
+                 alt="@Model.ProductName" />
+        </div>
+
+        @if (Model.HasGallery)
+        {
+            <div class="gallery-thumbs">
+                @foreach (var (photo, i) in Model.Photos.Select((p, i) => (p, i)))
+                {
+                    <div class="gallery-thumb @(i == 0 ? "active" : "")"
+                         onclick="switchPhoto(this, '/images/products/@photo.Photo')">
+                        <img src="~/images/products/@photo.Photo"
+                             alt="@photo.Description" loading="lazy" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- ─── Thông tin sản phẩm ─── -->
+    <div class="col-lg-7">
+        <div class="product-detail-card">
+            <h1 class="product-detail-name">@Model.ProductName</h1>
+
+            <!-- Meta pills -->
+            <div class="product-meta">
+                @if (!string.IsNullOrEmpty(Model.CategoryName))
+                {
+                    <span class="meta-pill">
+                        <i class="bi bi-tag"></i>
+                        <strong>@Model.CategoryName</strong>
+                    </span>
+                }
+                @if (!string.IsNullOrEmpty(Model.SupplierName))
+                {
+                    <span class="meta-pill">
+                        <i class="bi bi-building"></i>
+                        <strong>@Model.SupplierName</strong>
+                    </span>
+                }
+                <span class="meta-pill">
+                    <i class="bi bi-box"></i>
+                    Đơn vị: <strong>@Model.Unit</strong>
+                </span>
+            </div>
+
+            <!-- Giá -->
+            <div class="price-big">@Model.Price.ToString("N0") ₫</div>
+            <div class="price-unit">Giá đã bao gồm VAT</div>
+
+            <hr class="divider-thin" />
+
+            <!-- Chọn số lượng -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span style="font-size:.875rem;font-weight:500;color:var(--text-muted);min-width:70px;">
+                    Số lượng
+                </span>
+                <div class="qty-selector">
+                    <button class="qty-btn" type="button" onclick="changeQty(-1)">−</button>
+                    <input type="number" class="qty-input" id="qtyInput"
+                           value="1" min="1" max="999" />
+                    <button class="qty-btn" type="button" onclick="changeQty(1)">+</button>
+                </div>
+            </div>
+
+            <!-- Nút hành động -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button class="btn-buy-now"
+                        onclick="handleBuyNow(@Model.ProductID)">
+                    <i class="bi bi-lightning-fill"></i> Mua ngay
+                </button>
+                <button class="btn-cart"
+                        onclick="addToCart(@Model.ProductID, parseInt(document.getElementById('qtyInput').value)||1)">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </button>
+            </div>
+
+            <hr class="divider-thin" />
+
+            <!-- Cam kết -->
+            <div class="row g-2">
+                @foreach (var (icon, text) in new[] {
+                    ("bi-shield-check",      "Hàng chính hãng 100%"),
+                    ("bi-truck",             "Giao hàng toàn quốc"),
+                    ("bi-arrow-counterclockwise", "Đổi trả trong 7 ngày"),
+                    ("bi-headset",           "Hỗ trợ 24/7")
+                })
+                {
+                    <div class="col-6">
+                        <div style="display:flex;align-items:center;gap:.5rem;
+                                    font-size:.8rem;color:var(--text-muted);padding:.3rem 0;">
+                            <i class="bi @icon" style="color:var(--primary);font-size:1rem;flex-shrink:0;"></i>
+                            @text
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     TABS: Mô tả / Thuộc tính kỹ thuật
+================================================================ -->
+<div class="detail-tabs">
+    <div class="detail-tab-nav">
+        <button class="detail-tab-btn active" onclick="switchTab(this, 'tab-desc')">
+            <i class="bi bi-file-text me-1"></i> Mô tả sản phẩm
+        </button>
+        @if (Model.HasAttributes)
+        {
+            <button class="detail-tab-btn" onclick="switchTab(this, 'tab-attr')">
+                <i class="bi bi-list-check me-1"></i> Thông số kỹ thuật
+            </button>
+        }
+    </div>
+
+    <!-- Mô tả -->
+    <div id="tab-desc" class="detail-tab-pane active">
+        @if (!string.IsNullOrWhiteSpace(Model.ProductDescription))
+        {
+            <div class="product-description">
+                @Html.Raw(Model.ProductDescription!.Replace("\n", "<br/>"))
+            </div>
+        }
+        else
+        {
+            <p style="color:var(--text-muted);font-style:italic;">Chưa có mô tả cho sản phẩm này.</p>
+        }
+    </div>
+
+    <!-- Thuộc tính kỹ thuật -->
+    @if (Model.HasAttributes)
+    {
+        <div id="tab-attr" class="detail-tab-pane">
+            <table class="attr-table">
+                @foreach (var attr in Model.Attributes)
+                {
+                    <tr>
+                        <td>@attr.AttributeName</td>
+                        <td>@attr.AttributeValue</td>
+                    </tr>
+                }
+            </table>
+        </div>
+    }
+</div>
+
+<!-- ================================================================
+     SẢN PHẨM LIÊN QUAN
+================================================================ -->
+@if (Model.RelatedProducts.Any())
+{
+    <div style="margin-top:2.5rem;">
+        <div class="section-title">
+            <i class="bi bi-grid-3x3-gap-fill" style="color:var(--primary);"></i>
+            Sản phẩm liên quan
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            @foreach (var p in Model.RelatedProducts)
+            {
+                string rPhoto = string.IsNullOrEmpty(p.Photo) ? "nophoto.png" : p.Photo;
+                <div class="col">
+                    <a href="@Url.Action("Detail", "Product", new { id = p.ProductID })"
+                       class="related-card">
+                        <img src="~/images/products/@rPhoto"
+                             alt="@p.ProductName" loading="lazy" />
+                        <div class="related-card-body">
+                            <div class="related-card-name">@p.ProductName</div>
+                            <div class="related-card-price">@p.Price.ToString("N0") ₫</div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- ================================================================
+     NÚT QUAY LẠI
+================================================================ -->
+<div class="mt-4">
+    <a href="javascript:history.back()"
+       style="display:inline-flex;align-items:center;gap:.4rem;
+              color:var(--text-muted);text-decoration:none;font-size:.88rem;
+              padding:.5rem .9rem;border:1.5px solid var(--border);
+              border-radius:8px;transition:all .15s;"
+       onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Scripts {
+<script>
+    const _csrf = '@csrfToken';
+
+    // ─── Thêm vào giỏ hàng ──────────────────────────────────
+    async function addToCart(productId, quantity = 1) {
+        const resp = await fetch('/Cart/AddToCart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': _csrf
+            },
+            body: `productId=${productId}&quantity=${quantity}`
+        });
+        const data = await resp.json();
+
+        const badge = document.getElementById('cartBadge');
+        if (badge) {
+            badge.textContent   = data.cartCount > 99 ? '99+' : data.cartCount;
+            badge.style.display = data.cartCount > 0 ? '' : 'none';
+        }
+        const msg = document.getElementById('cartToastMsg');
+        if (msg) msg.innerHTML = data.success
+            ? `<i class="bi bi-cart-check me-2"></i>${data.message}`
+            : `<i class="bi bi-exclamation-triangle me-2"></i>${data.message}`;
+        const toast = document.getElementById('cartToast');
+        if (toast) {
+            toast.style.background = data.success ? 'var(--navy)' : '#dc3545';
+            bootstrap.Toast.getOrCreateInstance(toast, { delay: 2500 }).show();
+        }
+        return data;
+    }
+
+    // ─── Mua ngay = thêm giỏ rồi chuyển sang Cart ──────────
+    async function handleBuyNow(productId) {
+        const qty  = parseInt(document.getElementById('qtyInput').value) || 1;
+        const data = await addToCart(productId, qty);
+        if (data?.success) {
+            setTimeout(() => { window.location.href = '/Cart'; }, 700);
+        }
+    }
+
+    // ─── Chuyển ảnh chính ───────────────────────────────────
+    function switchPhoto(thumb, src) {
+        document.getElementById('mainImg').src = src;
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+    }
+
+    // ─── Thay đổi số lượng ──────────────────────────────────
+    function changeQty(delta) {
+        const input = document.getElementById('qtyInput');
+        let val = parseInt(input.value) + delta;
+        if (val < 1)   val = 1;
+        if (val > 999) val = 999;
+        input.value = val;
+    }
+    document.getElementById('qtyInput').addEventListener('change', function() {
+        let val = parseInt(this.value) || 1;
+        if (val < 1) val = 1;
+        if (val > 999) val = 999;
+        this.value = val;
+    });
+
+    // ─── Chuyển tab ─────────────────────────────────────────
+    function switchTab(btn, tabId) {
+        document.querySelectorAll('.detail-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.detail-tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tabId)?.classList.add('active');
+    }
+</script>
+}

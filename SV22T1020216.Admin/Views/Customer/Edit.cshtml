@@ -1,0 +1,90 @@
+@model SV22T1020216.Models.Partner.Customer
+@{
+}
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Lưu dữ liệu
+    </button>
+    <a href="~/Customer" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-people me-2"></i>
+                    Thông tin khách hàng
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="formEdit" method="post" action="~/Customer/SaveData">
+                    <input type="hidden" name="CustomerID" value="@Model.CustomerID" />
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <div>@error.ErrorMessage</div>
+                            }
+                        </div>
+                    }
+
+                    <div class="row align-items-end">
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Tên khách hàng <span class="text-danger">*</span></label>
+                            <input type="text" name="CustomerName" class="form-control"
+                                   value="@Model.CustomerName" placeholder="Nhập tên khách hàng" autofocus />
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Tên giao dịch <span class="text-danger">*</span></label>
+                            <input type="text" name="ContactName" class="form-control"
+                                   value="@Model.ContactName" placeholder="Nhập tên giao dịch" />
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label d-block">Trạng thái</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="IsLocked"
+                                       id="IsLocked" value="true"
+                                       @(Model.IsLocked == true ? "" : "checked") />
+                                <label class="form-check-label" for="IsLocked">Hoạt động</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Điện thoại</label>
+                            <input type="tel" name="Phone" class="form-control"
+                                   value="@Model.Phone" placeholder="Nhập số điện thoại" />
+                        </div>
+                        <div class="col-md-7 mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" name="Email" class="form-control"
+                                   value="@Model.Email" placeholder="Nhập email" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ</label>
+                        <textarea name="Address" class="form-control" rows="3"
+                                  placeholder="Nhập địa chỉ">@Model.Address</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tỉnh / Thành</label>
+                        <select name="Province" class="form-select">
+                            @foreach (var item in (ViewBag.Provinces as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
+                            {
+                                <option value="@item.Value" selected="@(item.Value == Model.Province)">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

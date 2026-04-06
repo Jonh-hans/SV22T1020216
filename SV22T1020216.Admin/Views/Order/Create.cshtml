@@ -1,0 +1,208 @@
+@model IEnumerable<SV22T1020216.Models.Sales.OrderDetail>
+@{
+    ViewBag.Title = "Lập đơn hàng";
+    var products = ViewBag.Products as SV22T1020216.Models.Common.PagedResult<SV22T1020216.Models.Catalog.Product>;
+    string searchValue = ViewBag.SearchValue ?? "";
+    decimal total = Model.Sum(d => d.TotalPrice);
+}
+
+<div class="row">
+    <!-- CỘT TRÁI: Tìm kiếm & chọn mặt hàng -->
+    <div class="col-4">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-search me-1"></i> Lựa chọn hàng cần bán</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="~/Order/Create" class="mb-3">
+                    <div class="input-group">
+                        <input class="form-control" name="searchValue"
+                               value="@searchValue"
+                               placeholder="Nhập tên mặt hàng cần tìm" autofocus />
+                        <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+
+                @if (products != null && products.DataItems.Any())
+                {
+                    @foreach (var p in products.DataItems)
+                    {
+                        <form method="post" action="~/Order/AddToCart" class="border rounded p-2 mb-2">
+                            <input type="hidden" name="productId" value="@p.ProductID" />
+                            <strong>@p.ProductName</strong>
+                            <div class="row mt-2">
+                                <div class="col-4">
+                                    <img src="~/images/products/@(string.IsNullOrEmpty(p.Photo) ? "nophoto.png" : p.Photo)"
+                                         class="img-fluid border" style="max-height:80px;object-fit:cover;" />
+                                </div>
+                                <div class="col-8">
+                                    <div class="row g-1">
+                                        <div class="col-7">
+                                            <label class="form-label mb-0 small">Giá</label>
+                                            <input name="salePrice" class="form-control form-control-sm money-input"
+                                                   value="@p.Price" />
+                                        </div>
+                                        <div class="col-5">
+                                            <label class="form-label mb-0 small">SL</label>
+                                            <input type="number" name="quantity" min="1" value="1"
+                                                   class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-primary mt-2 w-100">
+                                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center mt-3">Không tìm thấy mặt hàng nào</p>
+                }
+            </div>
+
+            @if (products != null && products.PageCount > 1)
+            {
+                <div class="card-footer">
+                    <ul class="pagination justify-content-between mb-0">
+                        @if (products.HasPreviousPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="~/Order/Create?searchValue=@searchValue&page=@(products.Page - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        }
+                        <li class="page-item disabled">
+                            <span class="page-link small">Trang @products.Page / @products.PageCount</span>
+                        </li>
+                        @if (products.HasNextPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="~/Order/Create?searchValue=@searchValue&page=@(products.Page + 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: Giỏ hàng + Thông tin khách hàng -->
+    <div class="col-8">
+        <!-- GIỎ HÀNG -->
+        <div class="card card-outline card-success mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-cart me-1"></i> Danh sách mặt hàng đã chọn</h5>
+                @if (Model.Any())
+                {
+                    <a class="btn btn-sm btn-danger open-modal" href="~/Order/ClearCart">
+                        <i class="bi bi-trash"></i> Xóa giỏ hàng
+                    </a>
+                }
+            </div>
+            <div class="card-body p-1">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-success">
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th>Tên hàng</th>
+                            <th class="text-center" style="width:80px;">SL</th>
+                            <th class="text-end" style="width:130px;">Giá</th>
+                            <th class="text-end" style="width:130px;">Thành tiền</th>
+                            <th style="width:80px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3">Giỏ hàng trống</td>
+                            </tr>
+                        }
+                        @{ int stt = 0; }
+                        @foreach (var item in Model)
+                        {
+                            stt++;
+                            <tr>
+                                <td class="text-center">@stt</td>
+                                <td>Mặt hàng #@item.ProductID</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                                <td class="text-end">@item.TotalPrice.ToString("N0")</td>
+                                <td class="text-center text-nowrap">
+                                    <a class="btn btn-sm btn-primary open-modal"
+                                       href="~/Order/EditCartItem?productId=@item.ProductID">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-danger open-modal"
+                                       href="~/Order/DeleteCartItem?productId=@item.ProductID">
+                                        <i class="bi bi-dash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    @if (Model.Any())
+                    {
+                        <tfoot>
+                            <tr>
+                                <th colspan="4" class="text-end">Tổng cộng:</th>
+                                <th class="text-end">@total.ToString("N0")</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    }
+                </table>
+            </div>
+        </div>
+
+        <!-- THÔNG TIN KHÁCH HÀNG & GIAO HÀNG -->
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person me-1"></i> Thông tin khách hàng &amp; nơi giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="~/Order/InitOrder">
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Khách hàng</label>
+                        <div class="col-md-10">
+                            <select name="customerId" class="form-select">
+                                @foreach (var c in (ViewBag.Customers as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
+                                {
+                                    <option value="@c.Value">@c.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Tỉnh/thành</label>
+                        <div class="col-md-10">
+                            <select name="deliveryProvince" class="form-select">
+                                @foreach (var p in (ViewBag.Provinces as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? []))
+                                {
+                                    <option value="@p.Value">@p.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Địa chỉ</label>
+                        <div class="col-md-10">
+                            <textarea name="deliveryAddress" class="form-control" rows="2"
+                                      placeholder="Nhập địa chỉ giao hàng"></textarea>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary" @(!Model.Any() ? "disabled" : "")>
+                            <i class="bi bi-check-circle me-1"></i> Lập đơn hàng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

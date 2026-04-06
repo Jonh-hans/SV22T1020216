@@ -1,0 +1,53 @@
+@model SV22T1020216.Models.Sales.OrderDetail
+@{
+    Layout = null;
+    bool isDetailEdit = ViewBag.OrderID != null; // phân biệt edit cart vs edit detail
+    string postUrl = isDetailEdit ? "~/Order/UpdateDetailItem" : "~/Order/UpdateCartItem";
+}
+<div class="modal-header">
+    <strong class="modal-title">Cập nhật chi tiết đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <form id="formEditCart" method="post" action="@postUrl" class="container-fluid">
+        <input type="hidden" name="productId" value="@Model.ProductID" />
+        @if (isDetailEdit)
+        {
+            <input type="hidden" name="orderId" value="@ViewBag.OrderID" />
+        }
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="row mb-3 align-items-center">
+                    <label class="col-sm-4 col-form-label fw-semibold">Mặt hàng</label>
+                    <div class="col-sm-8">
+                        <input type="text" class="form-control-plaintext fw-bold"
+                               value="@ViewBag.ProductName" readonly />
+                    </div>
+                </div>
+                <div class="row mb-3 align-items-center">
+                    <label class="col-sm-4 col-form-label fw-semibold">Số lượng</label>
+                    <div class="col-sm-5">
+                        <input type="number" name="quantity" class="form-control text-end"
+                               min="1" value="@Model.Quantity" />
+                    </div>
+                </div>
+                <div class="row mb-3 align-items-center">
+                    <label class="col-sm-4 col-form-label fw-semibold">Đơn giá</label>
+                    <div class="col-sm-5">
+                        <input type="text" name="salePrice" class="form-control text-end money-input"
+                               value="@Model.SalePrice" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <img src="~/images/products/@(string.IsNullOrEmpty(ViewBag.Photo as string) ? "nophoto.png" : ViewBag.Photo)"
+                     class="img-thumbnail" style="max-height:160px;" />
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" form="formEditCart" class="btn btn-primary">Cập nhật</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

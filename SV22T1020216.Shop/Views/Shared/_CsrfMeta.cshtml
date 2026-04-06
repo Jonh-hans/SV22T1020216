@@ -1,0 +1,5 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery AntiForgery
+@{
+    var token = AntiForgery.GetAndStoreTokens(Context).RequestToken;
+}
+<meta name="csrf-token" content="@token" />

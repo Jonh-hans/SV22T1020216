@@ -1,0 +1,56 @@
+@model SV22T1020216.Models.Catalog.Product
+@{
+    ViewBag.Title = "Xóa Mặt hàng";
+}
+@section PageToolBar {
+    <form method="post" action="~/Product/DeleteConfirm">
+        <input type="hidden" name="id" value="@Model.ProductID" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> Xác nhận xóa
+        </button>
+    </form>
+    <a href="~/Product" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-exclamation-triangle me-2"></i> Xác nhận xóa mặt hàng
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Bạn có chắc muốn xóa mặt hàng này không? Tất cả ảnh và thuộc tính liên quan cũng sẽ bị xóa.
+        </div>
+        <div class="row">
+            <div class="col-md-2">
+                <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                     class="img-thumbnail mb-2" style="width:100%;" />
+            </div>
+            <div class="col-md-10">
+                <dl class="row">
+                    <dt class="col-sm-3">Tên mặt hàng:</dt>
+                    <dd class="col-sm-9">@Model.ProductName</dd>
+                    <dt class="col-sm-3">Đơn vị tính:</dt>
+                    <dd class="col-sm-9">@Model.Unit</dd>
+                    <dt class="col-sm-3">Giá bán:</dt>
+                    <dd class="col-sm-9">@Model.Price.ToString("N0") ₫</dd>
+                    <dt class="col-sm-3">Trạng thái:</dt>
+                    <dd class="col-sm-9">
+                        @if (Model.IsSelling)
+                        {
+                            <span class="badge bg-success">Đang bán</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Ngừng bán</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
